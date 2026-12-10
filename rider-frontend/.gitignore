@@ -1,0 +1,69 @@
+# Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
+
+# dependencies
+node_modules/
+
+# Expo
+.expo/
+dist/
+web-build/
+
+# Native
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.keystore
+android/local.properties
+android/.gradle/
+android/.kotlin/
+android/.cxx/
+android/app/.cxx/
+ios/Pods/
+ios/build/
+
+# Metro
+.metro-health-check*
+
+# debug
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+*.log
+*.tmp
+*.temp
+
+# macOS
+.DS_Store
+*.pem
+
+# local env files
+.env*
+!.env.example
+google-services.json
+GoogleService-Info.plist
+android/key.properties
+
+# typescript
+*.tsbuildinfo
+
+# Sentry
+android/sentry.properties
+
+# Build outputs
+*.apk
+*.aab
+*.ipa
+android/app/build/
+android/build/
+ios/build/
+coverage/
+
+# Local legacy backup and signing material
+backups/
+*.properties.local
+*.bak
+build-log.txt
+email-templates.zip

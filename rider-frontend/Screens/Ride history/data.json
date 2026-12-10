@@ -1,0 +1,122 @@
+{
+    "success": true,
+    "data": [
+        {
+            "_id": "6762a3560488d12e163774b7",
+            "route":"https://png.pngtree.com/thumb_back/fh260/background/20230627/pngtree-round-product-and-text-placeholder-on-abstract-orange-backdrop-3d-graphic-image_3685022.jpg",
+            "vehicleDetails": {
+                "segment_type": null,
+                "numberPlate": "RJ60AB0000",
+                "vehicleName": "OTHERSAUDI",
+                "color": "Grey"
+            },
+            "fareDetails": {
+                "baseFare": 250.84745762711864,
+                "totalFare": 296,
+                "platformFee": 25.084745762711865,
+                "driverCut": 250.74745762711865
+            },
+            "source": {
+                "type": "Point",
+                "coordinates": [
+                    26.90238847,
+                    75.70691972
+                ],
+                "_id": "6762a6310488d12e163774ee"
+            },
+            "destination": {
+                "type": "Point",
+                "coordinates": [
+                    26.9007164,
+                    75.7296659
+                ],
+                "address": "GT TOwer",
+                "_id": "6762a3560488d12e163774b9"
+            },
+            "paymentType": "cash",
+            "timetaken": "28",
+            "distance": "4.0 km",
+            "rideType": "daily",
+            "rideStartedAt": "10:38:41 AM",
+            "rideEndedAt": "10:55:14 AM"
+        },
+        {
+            "_id": "6762a3560488d12e163774b7",
+            "route":"https://png.pngtree.com/thumb_back/fh260/background/20230627/pngtree-round-product-and-text-placeholder-on-abstract-orange-backdrop-3d-graphic-image_3685022.jpg",
+            "vehicleDetails": {
+                "segment_type": null,
+                "numberPlate": "RJ60AB0000",
+                "vehicleName": "OTHERSAUDI",
+                "color": "Grey"
+            },
+            "fareDetails": {
+                "baseFare": 250.84745762711864,
+                "totalFare": 296,
+                "platformFee": 25.084745762711865,
+                "driverCut": 250.74745762711865
+            },
+            "source": {
+                "type": "Point",
+                "coordinates": [
+                    26.90238847,
+                    75.70691972
+                ],
+                "_id": "6762a6310488d12e163774ee"
+            },
+            "destination": {
+                "type": "Point",
+                "coordinates": [
+                    26.9007164,
+                    75.7296659
+                ],
+                "address": "GT TOwer",
+                "_id": "6762a3560488d12e163774b9"
+            },
+            "paymentType": "cash",
+            "timetaken": "28",
+            "distance": "4.0 km",
+            "rideType": "daily",
+            "rideStartedAt": "10:38:41 AM",
+            "rideEndedAt": "10:55:14 AM"
+        },
+        {
+            "_id": "6762a3560488d12e163774b7",
+            "route":"https://png.pngtree.com/thumb_back/fh260/background/20230627/pngtree-round-product-and-text-placeholder-on-abstract-orange-backdrop-3d-graphic-image_3685022.jpg",
+            "vehicleDetails": {
+                "segment_type": null,
+                "numberPlate": "RJ60AB0000",
+                "vehicleName": "OTHERSAUDI",
+                "color": "Grey"
+            },
+            "fareDetails": {
+                "baseFare": 250.84745762711864,
+                "totalFare": 296,
+                "platformFee": 25.084745762711865,
+                "driverCut": 250.74745762711865
+            },
+            "source": {
+                "type": "Point",
+                "coordinates": [
+                    26.90238847,
+                    75.70691972
+                ],
+                "_id": "6762a6310488d12e163774ee"
+            },
+            "destination": {
+                "type": "Point",
+                "coordinates": [
+                    26.9007164,
+                    75.7296659
+                ],
+                "address": "GT TOwer",
+                "_id": "6762a3560488d12e163774b9"
+            },
+            "paymentType": "cash",
+            "timetaken": "28",
+            "distance": "4.0 km",
+            "rideType": "daily",
+            "rideStartedAt": "10:38:41 AM",
+            "rideEndedAt": "10:55:14 AM"
+        }
+    ]
+}

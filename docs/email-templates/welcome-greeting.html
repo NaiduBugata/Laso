@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LASO - Welcome to LASO!</title>
+    <style>
+        /* Fallback styles for email clients that support CSS */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', 'Helvetica', sans-serif;
+            line-height: 1.6;
+            color: #1f2632;
+            background-color: #FDFFFC;
+        }
+        
+        .email-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: #FDFFFC;
+        }
+        
+        @media only screen and (max-width: 600px) {
+            .email-container {
+                width: 100% !important;
+            }
+            
+            .responsive-table {
+                width: 100% !important;
+            }
+            
+            .responsive-cell {
+                display: block !important;
+                width: 100% !important;
+                text-align: center !important;
+                padding: 10px !important;
+            }
+            
+            .hide-mobile {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body style="margin: 0; padding: 0; font-family: Arial, Helvetica, sans-serif; background-color: #FDFFFC; color: #1f2632;">
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background-color: #FDFFFC;">
+        <tr>
+            <td align="center" style="padding: 20px 0;">
+                <!-- Main Container -->
+                <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="600" style="max-width: 600px; background-color: #FDFFFC; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); overflow: hidden;">
+                    
+                    <!-- Header -->
+                    <tr>
+                        <td style="background-color: #000000; padding: 20px 30px; text-align: center;">
+                            <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
+                                <tr>
+                                    <td style="text-align: center; vertical-align: middle;">
+                                        <span style="color: #101827; font-size: 26px; font-weight: bold;">LASO</span>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                    
+                    <!-- Welcome Hero Section -->
+                    <tr>
+                        <td style="padding: 25px 30px 20px; text-align: center; background: linear-gradient(135deg, #FDFFFC 0%, #F3F3F3 100%);">
+                            <div style="display: inline-block; width: 60px; height: 60px; background-color: #000000; border-radius: 50%; line-height: 60px; margin-bottom: 10px;">
+                                <span style="color: #FDFFFC; font-size: 30px;">🎉</span>
+                            </div>
+                            <h1 style="margin: 0 0 10px 0; color: #000000; font-size: 26px; font-weight: bold; letter-spacing: 1px;">
+                                WELCOME TO LASO!
+                            </h1>
+                            <p style="margin: 0 0 15px 0; color: #707070; font-size: 15px; line-height: 1.4;">
+                                We're thrilled to have you join our community of riders!
+                            </p>
+                            <div style="background-color: #FDFFFC; padding: 15px; border-radius: 6px; border: 2px solid #000000; display: inline-block;">
+                                <img src="https://avatar.iran.liara.run/public/boy" alt="User Avatar" style="width: 40px; height: 40px; border-radius: 50%; border: 2px solid #000000; margin-bottom: 8px;">
+                                <h2 style="margin: 0 0 5px 0; color: #000000; font-size: 18px; font-weight: bold;">
+                                    Hello, {{USER_NAME}}!
+                                </h2>
+                                <p style="margin: 0; color: #707070; font-size: 12px;">
+                                    Account created on {{SIGNUP_DATE}}
+                                </p>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                    <!-- Features & Getting Started Section -->
+                    <tr>
+                        <td style="padding: 0 30px 20px;">
+                            <div style="background-color: #F3F3F3; padding: 15px; border-radius: 6px; border-left: 3px solid #000000;">
+                                <h3 style="margin: 0 0 12px 0; color: #000000; font-size: 16px; font-weight: bold; text-align: center;">
+                                    WHAT YOU CAN DO
+                                </h3>
+                                
+                                <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
+                                    <tr>
+                                        <td style="width: 33.33%; padding: 8px; text-align: center; background-color: #FDFFFC; border-radius: 4px; border: 1px solid #CCCCCC;">
+                                            <div style="color: #000000; font-size: 20px; margin-bottom: 4px;">🚗</div>
+                                            <div style="color: #000000; font-size: 12px; font-weight: bold;">
+                                                Book Rides
+                                            </div>
+                                        </td>
+                                        <td style="width: 33.33%; padding: 8px; text-align: center; background-color: #FDFFFC; border-radius: 4px; border: 1px solid #CCCCCC;">
+                                            <div style="color: #000000; font-size: 20px; margin-bottom: 4px;">📍</div>
+                                            <div style="color: #000000; font-size: 12px; font-weight: bold;">
+                                                Track Rides
+                                            </div>
+                                        </td>
+                                        <td style="width: 33.33%; padding: 8px; text-align: center; background-color: #FDFFFC; border-radius: 4px; border: 1px solid #CCCCCC;">
+                                            <div style="color: #000000; font-size: 20px; margin-bottom: 4px;">💳</div>
+                                            <div style="color: #000000; font-size: 12px; font-weight: bold;">
+                                                Easy Payments
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                    <!-- CTA & Support Section -->
+                    <tr>
+                        <td style="padding: 0 30px 20px;">
+                            <div style="background-color: #000000; padding: 15px; border-radius: 6px; text-align: center;">
+                                <h3 style="margin: 0 0 8px 0; color: #FDFFFC; font-size: 16px; font-weight: bold;">
+                                    READY TO GET STARTED?
+                                </h3>
+                                <p style="margin: 0 0 12px 0; color: #FDFFFC; font-size: 13px;">
+                                    Book your first ride now!
+                                </p>
+                                <a href="{{APP_DOWNLOAD_LINK}}" style="display: inline-block; background-color: #FDFFFC; color: #000000; padding: 10px 25px; border-radius: 4px; text-decoration: none; font-weight: bold; font-size: 13px; margin-bottom: 10px;">
+                                    BOOK YOUR FIRST RIDE
+                                </a>
+                                <div style="border-top: 1px solid #707070; padding-top: 10px; margin-top: 10px;">
+                                    <p style="margin: 0 0 8px 0; color: #FDFFFC; font-size: 12px;">
+                                        Need help? Contact us:
+                                    </p>
+                                    <span style="color: #FDFFFC; font-size: 12px; margin-right: 15px;">
+                                        Support contact is not configured for this demo.
+                                    </span>
+                                    <a href="tel:+911234567890" style="color: #FDFFFC; text-decoration: none; font-size: 12px;">
+                                        📞 +91 123 456 7890
+                                    </a>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                    <!-- Footer -->
+                    <tr>
+                        <td style="background-color: #000000; padding: 20px; text-align: center;">
+                            <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
+                                <tr>
+                                    <td style="text-align: center; padding-bottom: 15px;">
+                                        <h3 style="margin: 0 0 8px 0; color: #FDFFFC; font-size: 16px; font-weight: bold;">
+                                            Stay Connected
+                                        </h3>
+                                        <p style="margin: 0; color: #FDFFFC; font-size: 13px; line-height: 1.4;">
+                                            Follow us on social media for updates and offers
+                                        </p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="text-align: center; padding-bottom: 15px;">
+                                        <a href="#" style="display: inline-block; margin: 0 8px; text-decoration: none;">
+                                            <span style="display: inline-block; width: 35px; height: 35px; background-color: #FDFFFC; border-radius: 50%; line-height: 35px; color: #000000; font-size: 16px; font-weight: bold;">f</span>
+                                        </a>
+                                        <a href="#" style="display: inline-block; margin: 0 8px; text-decoration: none;">
+                                            <span style="display: inline-block; width: 35px; height: 35px; background-color: #FDFFFC; border-radius: 50%; line-height: 35px; color: #000000; font-size: 16px; font-weight: bold;">t</span>
+                                        </a>
+                                        <a href="#" style="display: inline-block; margin: 0 8px; text-decoration: none;">
+                                            <span style="display: inline-block; width: 35px; height: 35px; background-color: #FDFFFC; border-radius: 50%; line-height: 35px; color: #000000; font-size: 16px; font-weight: bold;">i</span>
+                                        </a>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="text-align: center; border-top: 1px solid #707070; padding-top: 15px;">
+                                        <p style="margin: 0; color: #FDFFFC; font-size: 13px;">
+                                            © 2025 LASO. All rights reserved.
+                                        </p>
+                                        <p style="margin: 8px 0 0 0; color: #CCCCCC; font-size: 11px;">
+                                            Welcome to LASO Demo. Safe travels ahead.
+                                        </p>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>

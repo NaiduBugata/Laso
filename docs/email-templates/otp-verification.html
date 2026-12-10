@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LASO - Verify Your Email</title>
+    <style>
+        /* Fallback styles for email clients that support CSS */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', 'Helvetica', sans-serif;
+            line-height: 1.6;
+            color: #1f2632;
+            background-color: #FDFFFC;
+        }
+        
+        .email-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: #FDFFFC;
+        }
+        
+        .otp-box {
+            display: inline-block;
+            width: 50px;
+            height: 60px;
+            background-color: #FDFFFC;
+            border: 2px solid #000000;
+            border-radius: 8px;
+            text-align: center;
+            line-height: 56px;
+            font-size: 24px;
+            font-weight: bold;
+            color: #000000;
+            margin: 0 5px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        @media only screen and (max-width: 600px) {
+            .email-container {
+                width: 100% !important;
+            }
+            
+            .responsive-table {
+                width: 100% !important;
+            }
+            
+            .responsive-cell {
+                display: block !important;
+                width: 100% !important;
+                text-align: center !important;
+                padding: 10px !important;
+            }
+            
+            .hide-mobile {
+                display: none !important;
+            }
+            
+            .otp-box {
+                width: 40px;
+                height: 50px;
+                line-height: 46px;
+                font-size: 20px;
+                margin: 0 3px;
+            }
+        }
+    </style>
+</head>
+<body style="margin: 0; padding: 0; font-family: Arial, Helvetica, sans-serif; background-color: #FDFFFC; color: #1f2632;">
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background-color: #FDFFFC;">
+        <tr>
+            <td align="center" style="padding: 20px 0;">
+                <!-- Main Container -->
+                <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="600" style="max-width: 600px; background-color: #FDFFFC; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); overflow: hidden;">
+                    
+                    <!-- Header -->
+                    <tr>
+                        <td style="background-color: #000000; padding: 20px 30px; text-align: center;">
+                            <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
+                                <tr>
+                                    <td style="text-align: left; vertical-align: middle;">
+                                        <span style="color: #101827; font-size: 26px; font-weight: bold;">LASO</span>
+                                    </td>
+                                    <td style="text-align: right; vertical-align: middle;">
+                                        <div style="background-color: #FDFFFC; color: #000000; padding: 6px 12px; border-radius: 4px; font-weight: bold; font-size: 13px; display: inline-block;">
+                                            🔐 SECURE
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                    
+                    <!-- Verification Hero Section -->
+                    <tr>
+                        <td style="padding: 25px 30px 20px; text-align: center; background: linear-gradient(135deg, #FDFFFC 0%, #F3F3F3 100%);">
+                            <div style="display: inline-block; width: 60px; height: 60px; background-color: #000000; border-radius: 50%; line-height: 60px; margin-bottom: 10px;">
+                                <span style="color: #FDFFFC; font-size: 30px;">🔑</span>
+                            </div>
+                            <h1 style="margin: 0 0 10px 0; color: #000000; font-size: 24px; font-weight: bold; letter-spacing: 1px;">
+                                VERIFY YOUR EMAIL
+                            </h1>
+                            <p style="margin: 0 0 12px 0; color: #707070; font-size: 14px; line-height: 1.4;">
+                                We've sent a 6-digit code to secure your account.
+                            </p>
+                            <div style="background-color: #FDFFFC; padding: 10px 15px; border-radius: 4px; border: 1px solid #000000; display: inline-block;">
+                                <p style="margin: 0 0 3px 0; color: #707070; font-size: 12px;">
+                                    Code sent to:
+                                </p>
+                                <p style="margin: 0; color: #000000; font-size: 14px; font-weight: bold;">
+                                    {{USER_EMAIL}}
+                                </p>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                    <!-- OTP Code Section -->
+                    <tr>
+                        <td style="padding: 0 30px 20px;">
+                            <div style="background-color: #000000; padding: 20px 15px; border-radius: 6px; text-align: center;">
+                                <h2 style="margin: 0 0 15px 0; color: #FDFFFC; font-size: 16px; font-weight: bold;">
+                                    YOUR VERIFICATION CODE
+                                </h2>
+                                
+                                <!-- OTP Boxes -->
+                                <div style="margin: 15px 0; text-align: center;">
+                                    <span class="otp-box" style="display: inline-block; width: 45px; height: 50px; background-color: #FDFFFC; border: 2px solid #FDFFFC; border-radius: 6px; text-align: center; line-height: 46px; font-size: 20px; font-weight: bold; color: #000000; margin: 0 3px; box-shadow: 0 2px 4px rgba(255,255,255,0.2);">
+                                        {{OTP_DIGIT_1}}
+                                    </span>
+                                    <span class="otp-box" style="display: inline-block; width: 45px; height: 50px; background-color: #FDFFFC; border: 2px solid #FDFFFC; border-radius: 6px; text-align: center; line-height: 46px; font-size: 20px; font-weight: bold; color: #000000; margin: 0 3px; box-shadow: 0 2px 4px rgba(255,255,255,0.2);">
+                                        {{OTP_DIGIT_2}}
+                                    </span>
+                                    <span class="otp-box" style="display: inline-block; width: 45px; height: 50px; background-color: #FDFFFC; border: 2px solid #FDFFFC; border-radius: 6px; text-align: center; line-height: 46px; font-size: 20px; font-weight: bold; color: #000000; margin: 0 3px; box-shadow: 0 2px 4px rgba(255,255,255,0.2);">
+                                        {{OTP_DIGIT_3}}
+                                    </span>
+                                    <span class="otp-box" style="display: inline-block; width: 45px; height: 50px; background-color: #FDFFFC; border: 2px solid #FDFFFC; border-radius: 6px; text-align: center; line-height: 46px; font-size: 20px; font-weight: bold; color: #000000; margin: 0 3px; box-shadow: 0 2px 4px rgba(255,255,255,0.2);">
+                                        {{OTP_DIGIT_4}}
+                                    </span>
+                                    <span class="otp-box" style="display: inline-block; width: 45px; height: 50px; background-color: #FDFFFC; border: 2px solid #FDFFFC; border-radius: 6px; text-align: center; line-height: 46px; font-size: 20px; font-weight: bold; color: #000000; margin: 0 3px; box-shadow: 0 2px 4px rgba(255,255,255,0.2);">
+                                        {{OTP_DIGIT_5}}
+                                    </span>
+                                    <span class="otp-box" style="display: inline-block; width: 45px; height: 50px; background-color: #FDFFFC; border: 2px solid #FDFFFC; border-radius: 6px; text-align: center; line-height: 46px; font-size: 20px; font-weight: bold; color: #000000; margin: 0 3px; box-shadow: 0 2px 4px rgba(255,255,255,0.2);">
+                                        {{OTP_DIGIT_6}}
+                                    </span>
+                                </div>
+                                
+                                <p style="margin: 10px 0 0 0; color: #FDFFFC; font-size: 12px; line-height: 1.3;">
+                                    Enter this code in the LASO app
+                                </p>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                    <!-- Security & Instructions Section -->
+                    <tr>
+                        <td style="padding: 0 30px 20px;">
+                            <div style="background-color: #F3F3F3; padding: 15px; border-radius: 6px; border-left: 3px solid #000000;">
+                                <h3 style="margin: 0 0 10px 0; color: #000000; font-size: 14px; font-weight: bold;">
+                                    🛡️ SECURITY NOTICE
+                                </h3>
+                                
+                                <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin-bottom: 12px;">
+                                    <tr>
+                                        <td style="padding: 4px 0; font-size: 12px; color: #707070;">⏰ Expires in: <strong style="color: #000000;">10 minutes</strong></td>
+                                        <td style="padding: 4px 0; font-size: 12px; color: #707070; text-align: right;">🔒 Security: <strong style="color: #000000;">High</strong></td>
+                                    </tr>
+                                </table>
+                                
+                                <div style="font-size: 12px; color: #707070; line-height: 1.4;">
+                                    <p style="margin: 0 0 6px 0;">• Never share this code with anyone</p>
+                                    <p style="margin: 0 0 6px 0;">• Valid for 10 minutes only</p>
+                                    <p style="margin: 0;">• Use only in the LASO app</p>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                    <!-- Support & Security Section -->
+                    <tr>
+                        <td style="padding: 0 30px 20px;">
+                            <div style="background-color: #000000; padding: 15px; border-radius: 6px; text-align: center;">
+                                <h3 style="margin: 0 0 8px 0; color: #FDFFFC; font-size: 14px; font-weight: bold;">
+                                    DIDN'T REQUEST THIS?
+                                </h3>
+                                <p style="margin: 0 0 10px 0; color: #FDFFFC; font-size: 12px; line-height: 1.3;">
+                                    You can safely ignore this email. Your account remains secure.
+                                </p>
+                                <div style="border-top: 1px solid #707070; padding-top: 10px; margin-top: 10px;">
+                                    <p style="margin: 0 0 8px 0; color: #FDFFFC; font-size: 12px;">
+                                        Need help? Contact us:
+                                    </p>
+                                    <span style="color: #FDFFFC; font-size: 11px; margin-right: 15px;">
+                                        Support contact is not configured for this demo.
+                                    </span>
+                                    <a href="tel:+911234567890" style="color: #FDFFFC; text-decoration: none; font-size: 11px;">
+                                        📞 +91 123 456 7890
+                                    </a>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                    <!-- Footer -->
+                    <tr>
+                        <td style="background-color: #000000; padding: 20px; text-align: center;">
+                            <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
+                                <tr>
+                                    <td style="text-align: center; padding-bottom: 15px;">
+                                        <h3 style="margin: 0 0 8px 0; color: #FDFFFC; font-size: 16px; font-weight: bold;">
+                                            Stay Connected
+                                        </h3>
+                                        <p style="margin: 0; color: #FDFFFC; font-size: 13px; line-height: 1.4;">
+                                            Follow us on social media for updates and offers
+                                        </p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="text-align: center; padding-bottom: 15px;">
+                                        <a href="#" style="display: inline-block; margin: 0 8px; text-decoration: none;">
+                                            <span style="display: inline-block; width: 35px; height: 35px; background-color: #FDFFFC; border-radius: 50%; line-height: 35px; color: #000000; font-size: 16px; font-weight: bold;">f</span>
+                                        </a>
+                                        <a href="#" style="display: inline-block; margin: 0 8px; text-decoration: none;">
+                                            <span style="display: inline-block; width: 35px; height: 35px; background-color: #FDFFFC; border-radius: 50%; line-height: 35px; color: #000000; font-size: 16px; font-weight: bold;">t</span>
+                                        </a>
+                                        <a href="#" style="display: inline-block; margin: 0 8px; text-decoration: none;">
+                                            <span style="display: inline-block; width: 35px; height: 35px; background-color: #FDFFFC; border-radius: 50%; line-height: 35px; color: #000000; font-size: 16px; font-weight: bold;">i</span>
+                                        </a>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="text-align: center; border-top: 1px solid #707070; padding-top: 15px;">
+                                        <p style="margin: 0; color: #FDFFFC; font-size: 13px;">
+                                            © 2025 LASO. All rights reserved.
+                                        </p>
+                                        <p style="margin: 8px 0 0 0; color: #CCCCCC; font-size: 11px;">
+                                            This is an automated security verification email.
+                                        </p>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>

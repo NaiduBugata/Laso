@@ -1,0 +1,1 @@
+export const UrlConstants = {} as const;

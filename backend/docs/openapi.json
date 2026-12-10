@@ -1,0 +1,7852 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/health/live": {
+      "get": {
+        "operationId": "HealthController_live",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Liveness probe",
+        "tags": [
+          "Health"
+        ]
+      }
+    },
+    "/health/ready": {
+      "get": {
+        "operationId": "HealthController_ready",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Readiness probe verifying MongoDB transactions, Redis and config",
+        "tags": [
+          "Health"
+        ]
+      }
+    },
+    "/api/v1/config/bootstrap": {
+      "get": {
+        "operationId": "AppConfigController_bootstrap",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Bootstrap application configuration, minimum versions, legal URLs and regional defaults",
+        "tags": [
+          "App Config"
+        ]
+      }
+    },
+    "/api/v1/auth/otp/send": {
+      "post": {
+        "operationId": "AuthController_sendOtp",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendOtpDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Send 6-digit SMS OTP challenge for Consumer",
+        "tags": [
+          "Authentication"
+        ]
+      }
+    },
+    "/api/v1/auth/otp/verify": {
+      "post": {
+        "operationId": "AuthController_verifyOtp",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyOtpDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Verify OTP and issue JWT + rotating refresh token (or onboarding token)",
+        "tags": [
+          "Authentication"
+        ]
+      }
+    },
+    "/api/v1/auth/register": {
+      "post": {
+        "operationId": "AuthController_register",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompleteRegistrationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Complete consumer registration with legal consent",
+        "tags": [
+          "Authentication"
+        ]
+      }
+    },
+    "/api/v1/auth/token/refresh": {
+      "post": {
+        "operationId": "AuthController_refresh",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshTokenDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Rotate refresh token with reuse detection",
+        "tags": [
+          "Authentication"
+        ]
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "operationId": "AuthController_logout",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Revoke current session",
+        "tags": [
+          "Authentication"
+        ]
+      }
+    },
+    "/api/v1/auth/logout-all": {
+      "post": {
+        "operationId": "AuthController_logoutAll",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Revoke all sessions for current user",
+        "tags": [
+          "Authentication"
+        ]
+      }
+    },
+    "/api/v1/auth/sessions": {
+      "get": {
+        "operationId": "AuthController_sessions",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List active sessions for current user",
+        "tags": [
+          "Authentication"
+        ]
+      }
+    },
+    "/api/v1/driver/auth/otp/send": {
+      "post": {
+        "operationId": "DriverAuthController_sendOtp",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendOtpDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Send SMS OTP for Driver app",
+        "tags": [
+          "Driver Authentication"
+        ]
+      }
+    },
+    "/api/v1/driver/auth/otp/verify": {
+      "post": {
+        "operationId": "DriverAuthController_verifyOtp",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyOtpDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Verify Driver OTP and issue driver session tokens",
+        "tags": [
+          "Driver Authentication"
+        ]
+      }
+    },
+    "/api/v1/driver/auth/token/refresh": {
+      "post": {
+        "operationId": "DriverAuthController_refresh",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshTokenDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Rotate driver refresh token",
+        "tags": [
+          "Driver Authentication"
+        ]
+      }
+    },
+    "/api/v1/driver/auth/logout": {
+      "post": {
+        "operationId": "DriverAuthController_logout",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Revoke current driver session",
+        "tags": [
+          "Driver Authentication"
+        ]
+      }
+    },
+    "/api/v1/driver/auth/logout-all": {
+      "post": {
+        "operationId": "DriverAuthController_logoutAll",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Revoke all sessions for current driver",
+        "tags": [
+          "Driver Authentication"
+        ]
+      }
+    },
+    "/api/v1/driver/auth/sessions": {
+      "get": {
+        "operationId": "DriverAuthController_sessions",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List active sessions for current driver",
+        "tags": [
+          "Driver Authentication"
+        ]
+      }
+    },
+    "/api/v1/admin/auth/login": {
+      "post": {
+        "operationId": "AdminAuthController_login",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminLoginDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Admin login with Argon2id password + TOTP MFA",
+        "tags": [
+          "Admin Authentication"
+        ]
+      }
+    },
+    "/api/v1/admin/auth/token/refresh": {
+      "post": {
+        "operationId": "AdminAuthController_refresh",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshTokenDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Rotate admin refresh token",
+        "tags": [
+          "Admin Authentication"
+        ]
+      }
+    },
+    "/api/v1/admin/auth/recovery/request": {
+      "post": {
+        "operationId": "AdminAuthController_requestRecovery",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestAdminRecoveryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Request admin account recovery token",
+        "tags": [
+          "Admin Authentication"
+        ]
+      }
+    },
+    "/api/v1/admin/auth/recovery/confirm": {
+      "post": {
+        "operationId": "AdminAuthController_confirmRecovery",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmAdminRecoveryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Confirm admin recovery token and reset Argon2id password",
+        "tags": [
+          "Admin Authentication"
+        ]
+      }
+    },
+    "/api/v1/admin/auth/me": {
+      "get": {
+        "operationId": "AdminAuthController_me",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get authenticated administrator profile & permissions",
+        "tags": [
+          "Admin Authentication"
+        ]
+      }
+    },
+    "/api/v1/admin/auth/change-password": {
+      "post": {
+        "operationId": "AdminAuthController_changePassword",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeAdminPasswordDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Change authenticated administrator password (Argon2id)",
+        "tags": [
+          "Admin Authentication"
+        ]
+      }
+    },
+    "/api/v1/admin/auth/mfa/setup": {
+      "post": {
+        "operationId": "AdminAuthController_setupMfa",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Generate new TOTP MFA secret and otpauth URI",
+        "tags": [
+          "Admin Authentication"
+        ]
+      }
+    },
+    "/api/v1/admin/auth/mfa/verify": {
+      "post": {
+        "operationId": "AdminAuthController_verifyMfa",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyMfaCodeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Verify and enable TOTP MFA for administrator",
+        "tags": [
+          "Admin Authentication"
+        ]
+      }
+    },
+    "/api/v1/admin/auth/logout": {
+      "post": {
+        "operationId": "AdminAuthController_logout",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Revoke current administrator session",
+        "tags": [
+          "Admin Authentication"
+        ]
+      }
+    },
+    "/api/v1/admin/auth/logout-all": {
+      "post": {
+        "operationId": "AdminAuthController_logoutAll",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Revoke all sessions for current administrator",
+        "tags": [
+          "Admin Authentication"
+        ]
+      }
+    },
+    "/api/v1/admin/auth/sessions": {
+      "get": {
+        "operationId": "AdminAuthController_sessions",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List active sessions for current administrator",
+        "tags": [
+          "Admin Authentication"
+        ]
+      }
+    },
+    "/api/v1/users/me": {
+      "get": {
+        "operationId": "UsersController_getMe",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get authenticated consumer profile, wallet and active Ride Pass",
+        "tags": [
+          "Users"
+        ]
+      },
+      "patch": {
+        "operationId": "UsersController_updateMe",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProfileDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update consumer profile and preferred locale",
+        "tags": [
+          "Users"
+        ]
+      },
+      "delete": {
+        "operationId": "UsersController_deleteMe",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete/anonymize consumer account (blocked if active order or held funds exist)",
+        "tags": [
+          "Users"
+        ]
+      }
+    },
+    "/api/v1/users/me/avatar/upload-url": {
+      "post": {
+        "operationId": "UsersController_avatarUrl",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AvatarUploadRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Request pre-signed S3 upload URL for profile avatar",
+        "tags": [
+          "Users"
+        ]
+      }
+    },
+    "/api/v1/users/me/devices": {
+      "post": {
+        "operationId": "UsersController_registerDevice",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterDeviceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Register/refresh device FCM or APNs push token",
+        "tags": [
+          "Users"
+        ]
+      }
+    },
+    "/api/v1/users/me/consents": {
+      "post": {
+        "operationId": "UsersController_recordConsent",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordConsentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Record versioned legal consent acceptance",
+        "tags": [
+          "Users"
+        ]
+      }
+    },
+    "/api/v1/users/me/saved-places": {
+      "get": {
+        "operationId": "UsersController_listSavedPlaces",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List saved Home/Work/custom places",
+        "tags": [
+          "Users"
+        ]
+      },
+      "put": {
+        "operationId": "UsersController_upsertSavedPlace",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertSavedPlaceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Upsert saved Home/Work/custom place",
+        "tags": [
+          "Users"
+        ]
+      }
+    },
+    "/api/v1/users/me/saved-places/{placeId}": {
+      "delete": {
+        "operationId": "UsersController_deleteSavedPlace",
+        "parameters": [
+          {
+            "name": "placeId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete saved place",
+        "tags": [
+          "Users"
+        ]
+      }
+    },
+    "/api/v1/users/me/recent-destinations": {
+      "get": {
+        "operationId": "UsersController_listRecent",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List user recent destinations",
+        "tags": [
+          "Users"
+        ]
+      },
+      "post": {
+        "operationId": "UsersController_addRecent",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddRecentDestinationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Record a recent searched destination",
+        "tags": [
+          "Users"
+        ]
+      }
+    },
+    "/api/v1/users/me/emergency-contacts": {
+      "get": {
+        "operationId": "UsersController_listEmergency",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List explicitly chosen emergency contacts (max 5)",
+        "tags": [
+          "Users"
+        ]
+      },
+      "post": {
+        "operationId": "UsersController_addEmergency",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddEmergencyContactDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add an explicitly selected emergency contact",
+        "tags": [
+          "Users"
+        ]
+      }
+    },
+    "/api/v1/users/me/emergency-contacts/{contactId}": {
+      "delete": {
+        "operationId": "UsersController_deleteEmergency",
+        "parameters": [
+          {
+            "name": "contactId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Remove emergency contact",
+        "tags": [
+          "Users"
+        ]
+      }
+    },
+    "/api/v1/geo/regions": {
+      "get": {
+        "operationId": "GeoController_listRegions",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List active service regions with GeoJSON polygons and currencies",
+        "tags": [
+          "Geo & Maps"
+        ]
+      }
+    },
+    "/api/v1/geo/places/autocomplete": {
+      "get": {
+        "operationId": "GeoController_autocomplete",
+        "parameters": [
+          {
+            "name": "query",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "latitude",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "longitude",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "sessionToken",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "regionCode",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "language",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Search places via Google Places API (New) proxy with verified Bhutan POI fallback",
+        "tags": [
+          "Geo & Maps"
+        ]
+      }
+    },
+    "/api/v1/geo/places/details": {
+      "get": {
+        "operationId": "GeoController_placeDetails",
+        "parameters": [
+          {
+            "name": "placeId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sessionToken",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "language",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Resolve place details via Places API (New) by placeId",
+        "tags": [
+          "Geo & Maps"
+        ]
+      }
+    },
+    "/api/v1/geo/geocode/forward": {
+      "get": {
+        "operationId": "GeoController_forward",
+        "parameters": [
+          {
+            "name": "address",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "regionCode",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "language",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Forward geocode address, landmark, postal or Plus Code into coordinates",
+        "tags": [
+          "Geo & Maps"
+        ]
+      }
+    },
+    "/api/v1/geo/geocode/reverse": {
+      "get": {
+        "operationId": "GeoController_reverse",
+        "parameters": [
+          {
+            "name": "latitude",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "longitude",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "language",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Reverse geocode coordinates with landmark & administrative metadata",
+        "tags": [
+          "Geo & Maps"
+        ]
+      }
+    },
+    "/api/v1/geo/routes/estimate": {
+      "post": {
+        "operationId": "GeoController_estimateRoute",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RouteEstimateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Estimate road route distance, traffic-aware duration, polyline and regional serviceability",
+        "tags": [
+          "Geo & Maps"
+        ]
+      }
+    },
+    "/api/v1/geo/nearby-drivers": {
+      "get": {
+        "operationId": "GeoController_nearbyDrivers",
+        "parameters": [
+          {
+            "name": "latitude",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "longitude",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "categorySlug",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Fetch anonymized nearby available driver pins via 2dsphere index",
+        "tags": [
+          "Geo & Maps"
+        ]
+      }
+    },
+    "/api/v1/geo/usage-stats": {
+      "get": {
+        "operationId": "GeoController_usageStats",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Inspect Maps API daily quota counters, circuit breaker and provider configuration (Admin only)",
+        "tags": [
+          "Geo & Maps"
+        ]
+      }
+    },
+    "/api/v1/catalog/categories": {
+      "get": {
+        "operationId": "CatalogController_categories",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Fetch service categories, vehicle categories and active countries",
+        "tags": [
+          "Catalog"
+        ]
+      }
+    },
+    "/api/v1/wallet": {
+      "get": {
+        "operationId": "WalletController_getWallet",
+        "parameters": [
+          {
+            "name": "currency",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get consumer wallet balance and immutable ledger transaction history",
+        "tags": [
+          "Wallet"
+        ]
+      }
+    },
+    "/api/v1/rides/quotes": {
+      "post": {
+        "operationId": "PricingController_quote",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestRideQuoteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Generate signed 5-minute fare quotes for serviceable route & categories",
+        "tags": [
+          "Pricing & Quotes"
+        ]
+      }
+    },
+    "/api/v1/promotions": {
+      "get": {
+        "operationId": "PricingController_promos",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List active promotions",
+        "tags": [
+          "Pricing & Quotes"
+        ]
+      }
+    },
+    "/api/v1/promotions/validate": {
+      "post": {
+        "operationId": "PricingController_validatePromo",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ValidatePromoDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Validate promo code server-side",
+        "tags": [
+          "Pricing & Quotes"
+        ]
+      }
+    },
+    "/api/v1/ride-passes/plans": {
+      "get": {
+        "operationId": "PricingController_plans",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List purchasable Ride Pass plans",
+        "tags": [
+          "Pricing & Quotes"
+        ]
+      }
+    },
+    "/api/v1/ride-passes/subscribe": {
+      "post": {
+        "operationId": "PricingController_subscribe",
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubscribeRidePassDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Purchase Ride Pass via wallet",
+        "tags": [
+          "Pricing & Quotes"
+        ]
+      }
+    },
+    "/api/v1/rides": {
+      "post": {
+        "operationId": "RidesController_create",
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateRideDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Book a ride from signed fare quote token (atomic DB + wallet hold + wave dispatch)",
+        "tags": [
+          "Consumer Rides"
+        ]
+      },
+      "get": {
+        "operationId": "RidesController_history",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cursor-paginated consumer ride history",
+        "tags": [
+          "Consumer Rides"
+        ]
+      }
+    },
+    "/api/v1/rides/active": {
+      "get": {
+        "operationId": "RidesController_getActive",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Recover active ride & start OTP for authenticated consumer",
+        "tags": [
+          "Consumer Rides"
+        ]
+      }
+    },
+    "/api/v1/rides/{rideId}": {
+      "get": {
+        "operationId": "RidesController_getOne",
+        "parameters": [
+          {
+            "name": "rideId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get persisted ride details and state timeline",
+        "tags": [
+          "Consumer Rides"
+        ]
+      }
+    },
+    "/api/v1/rides/{rideId}/cancel": {
+      "post": {
+        "operationId": "RidesController_cancel",
+        "parameters": [
+          {
+            "name": "rideId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelRideDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cancel ride before trip start with grace-period fee evaluation",
+        "tags": [
+          "Consumer Rides"
+        ]
+      }
+    },
+    "/api/v1/rides/{rideId}/destination-change/estimate": {
+      "post": {
+        "operationId": "RidesController_estimateDest",
+        "parameters": [
+          {
+            "name": "rideId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeDestinationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Estimate updated distance and fare for mid-ride destination change",
+        "tags": [
+          "Consumer Rides"
+        ]
+      }
+    },
+    "/api/v1/rides/{rideId}/destination-change": {
+      "post": {
+        "operationId": "RidesController_commitDest",
+        "parameters": [
+          {
+            "name": "rideId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeDestinationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Commit mid-ride destination change and notify driver via Socket.IO",
+        "tags": [
+          "Consumer Rides"
+        ]
+      }
+    },
+    "/api/v1/rides/{rideId}/review": {
+      "post": {
+        "operationId": "RidesController_review",
+        "parameters": [
+          {
+            "name": "rideId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitReviewDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Submit 1-5 star driver review on completed ride",
+        "tags": [
+          "Consumer Rides"
+        ]
+      }
+    },
+    "/api/v1/driver/onboarding/profile": {
+      "post": {
+        "operationId": "DriversController_onboardProfile",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DriverProfileOnboardingDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Submit driver onboarding profile & languages",
+        "tags": [
+          "Driver App"
+        ]
+      }
+    },
+    "/api/v1/driver/kyc/requirements": {
+      "get": {
+        "operationId": "DriversController_kycRequirements",
+        "parameters": [
+          {
+            "name": "countryCode",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get configurable country-specific driver KYC document checklist",
+        "tags": [
+          "Driver App"
+        ]
+      }
+    },
+    "/api/v1/driver/onboarding/documents": {
+      "get": {
+        "operationId": "DriversController_listDocs",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List uploaded driver KYC documents, expiry state and review history",
+        "tags": [
+          "Driver App"
+        ]
+      },
+      "post": {
+        "operationId": "DriversController_registerDoc",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterDriverDocDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Register or resubmit driver KYC document metadata",
+        "tags": [
+          "Driver App"
+        ]
+      }
+    },
+    "/api/v1/driver/onboarding/documents/upload-url": {
+      "post": {
+        "operationId": "DriversController_uploadUrl",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Request pre-signed S3 upload URL for driver KYC document",
+        "tags": [
+          "Driver App"
+        ]
+      }
+    },
+    "/api/v1/driver/vehicles": {
+      "get": {
+        "operationId": "DriversController_listVehicles",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List driver registered vehicles",
+        "tags": [
+          "Driver App"
+        ]
+      }
+    },
+    "/api/v1/driver/onboarding/vehicles": {
+      "post": {
+        "operationId": "DriversController_registerVehicle",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterVehicleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Register driver vehicle & category eligibility",
+        "tags": [
+          "Driver App"
+        ]
+      }
+    },
+    "/api/v1/driver/vehicles/{vehicleId}/activate": {
+      "patch": {
+        "operationId": "DriversController_activateVehicle",
+        "parameters": [
+          {
+            "name": "vehicleId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Select active approved vehicle for receiving dispatches",
+        "tags": [
+          "Driver App"
+        ]
+      }
+    },
+    "/api/v1/driver/me": {
+      "get": {
+        "operationId": "DriversController_getMe",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get authenticated driver profile, KYC status and vehicles",
+        "tags": [
+          "Driver App"
+        ]
+      },
+      "patch": {
+        "operationId": "DriversController_updateMe",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateDriverProfileDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update driver profile, address, emergency contacts, languages and bank info",
+        "tags": [
+          "Driver App"
+        ]
+      }
+    },
+    "/api/v1/driver/me/avatar/upload-url": {
+      "post": {
+        "operationId": "DriversController_avatarUrl",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Request pre-signed upload URL for driver profile avatar",
+        "tags": [
+          "Driver App"
+        ]
+      }
+    },
+    "/api/v1/driver/me/deletion-request": {
+      "post": {
+        "operationId": "DriversController_requestDeletion",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Request driver account deletion for administrator review",
+        "tags": [
+          "Driver App"
+        ]
+      }
+    },
+    "/api/v1/driver/me/status": {
+      "patch": {
+        "operationId": "DriversController_toggleStatus",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ToggleOnlineDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Toggle driver online/offline status (enforcing KYC, expiry, vehicle & region)",
+        "tags": [
+          "Driver App"
+        ]
+      }
+    },
+    "/api/v1/driver/me/location": {
+      "post": {
+        "operationId": "DriversController_pingLocation",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DriverLocationPingDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Ingest driver GPS ping, update Redis GEO / MongoDB 2dsphere & broadcast to active ride",
+        "tags": [
+          "Driver App"
+        ]
+      }
+    },
+    "/api/v1/driver/offers": {
+      "get": {
+        "operationId": "DriversController_offers",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get active pending ride and parcel dispatch offers",
+        "tags": [
+          "Driver App"
+        ]
+      }
+    },
+    "/api/v1/driver/rides/active": {
+      "get": {
+        "operationId": "DriversController_activeRide",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get driver currently assigned ride",
+        "tags": [
+          "Driver App"
+        ]
+      }
+    },
+    "/api/v1/driver/rides": {
+      "get": {
+        "operationId": "DriversController_rides",
+        "parameters": [
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List driver ride history",
+        "tags": [
+          "Driver App"
+        ]
+      }
+    },
+    "/api/v1/driver/rides/{rideId}": {
+      "get": {
+        "operationId": "DriversController_rideDetail",
+        "parameters": [
+          {
+            "name": "rideId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get assigned/completed ride details, receipt and timeline",
+        "tags": [
+          "Driver App"
+        ]
+      }
+    },
+    "/api/v1/driver/rides/{rideId}/accept": {
+      "post": {
+        "operationId": "DriversController_accept",
+        "parameters": [
+          {
+            "name": "rideId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Atomically accept ride offer using MongoDB transaction lock",
+        "tags": [
+          "Driver App"
+        ]
+      }
+    },
+    "/api/v1/driver/rides/{rideId}/reject": {
+      "post": {
+        "operationId": "DriversController_reject",
+        "parameters": [
+          {
+            "name": "rideId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Reject ride dispatch offer",
+        "tags": [
+          "Driver App"
+        ]
+      }
+    },
+    "/api/v1/driver/rides/{rideId}/arrived": {
+      "post": {
+        "operationId": "DriversController_arrived",
+        "parameters": [
+          {
+            "name": "rideId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Mark driver arrived at pickup location",
+        "tags": [
+          "Driver App"
+        ]
+      }
+    },
+    "/api/v1/driver/rides/{rideId}/verify-otp": {
+      "post": {
+        "operationId": "DriversController_verifyOtp",
+        "parameters": [
+          {
+            "name": "rideId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyRideOtpDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Verify rider 4-digit start OTP and transition ride to ONGOING",
+        "tags": [
+          "Driver App"
+        ]
+      }
+    },
+    "/api/v1/driver/rides/{rideId}/complete": {
+      "post": {
+        "operationId": "DriversController_complete",
+        "parameters": [
+          {
+            "name": "rideId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompleteRideDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Complete trip and atomically settle earnings/wallet ledger",
+        "tags": [
+          "Driver App"
+        ]
+      }
+    },
+    "/api/v1/driver/rides/{rideId}/cancel": {
+      "post": {
+        "operationId": "DriversController_cancel",
+        "parameters": [
+          {
+            "name": "rideId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Driver cancel assigned pre-trip ride",
+        "tags": [
+          "Driver App"
+        ]
+      }
+    },
+    "/api/v1/driver/rides/{rideId}/review": {
+      "post": {
+        "operationId": "DriversController_review",
+        "parameters": [
+          {
+            "name": "rideId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Rate consumer on completed ride",
+        "tags": [
+          "Driver App"
+        ]
+      }
+    },
+    "/api/v1/driver/earnings": {
+      "get": {
+        "operationId": "DriversController_earnings",
+        "parameters": [
+          {
+            "name": "period",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "View driver ride & parcel earnings and commission summary by period",
+        "tags": [
+          "Driver App"
+        ]
+      }
+    },
+    "/api/v1/driver/wallet": {
+      "get": {
+        "operationId": "DriversController_wallet",
+        "parameters": [
+          {
+            "name": "currency",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "View driver wallet ledger balance and transaction history",
+        "tags": [
+          "Driver App"
+        ]
+      }
+    },
+    "/api/v1/driver/payouts": {
+      "get": {
+        "operationId": "DriversController_payouts",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "View driver payout request history",
+        "tags": [
+          "Driver App"
+        ]
+      },
+      "post": {
+        "operationId": "DriversController_payout",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestPayoutDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Request driver bank payout",
+        "tags": [
+          "Driver App"
+        ]
+      }
+    },
+    "/api/v1/parcels/quotes": {
+      "post": {
+        "operationId": "ParcelsController_quote",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ParcelQuoteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Validate parcel dimensions/weight/corridor and calculate 8-tier vehicle quotes",
+        "tags": [
+          "Parcel & Logistics"
+        ]
+      }
+    },
+    "/api/v1/parcels": {
+      "post": {
+        "operationId": "ParcelsController_create",
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateParcelDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create backend-controlled parcel shipment",
+        "tags": [
+          "Parcel & Logistics"
+        ]
+      },
+      "get": {
+        "operationId": "ParcelsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List consumer parcel shipments",
+        "tags": [
+          "Parcel & Logistics"
+        ]
+      }
+    },
+    "/api/v1/parcels/{parcelId}": {
+      "get": {
+        "operationId": "ParcelsController_getOne",
+        "parameters": [
+          {
+            "name": "parcelId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get parcel shipment details & tracking history",
+        "tags": [
+          "Parcel & Logistics"
+        ]
+      }
+    },
+    "/api/v1/parcels/{parcelId}/cancel": {
+      "post": {
+        "operationId": "ParcelsController_cancel",
+        "parameters": [
+          {
+            "name": "parcelId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cancel parcel pre-pickup",
+        "tags": [
+          "Parcel & Logistics"
+        ]
+      }
+    },
+    "/api/v1/parcels/{parcelId}/claims": {
+      "post": {
+        "operationId": "ParcelsController_claim",
+        "parameters": [
+          {
+            "name": "parcelId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateParcelClaimDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Submit parcel damage, loss, delay or overcharge claim",
+        "tags": [
+          "Parcel & Logistics"
+        ]
+      }
+    },
+    "/api/v1/driver/parcels/active": {
+      "get": {
+        "operationId": "DriverParcelsController_active",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get active assigned parcel shipment for driver",
+        "tags": [
+          "Driver Parcels"
+        ]
+      }
+    },
+    "/api/v1/driver/parcels": {
+      "get": {
+        "operationId": "DriverParcelsController_history",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List driver parcel delivery history",
+        "tags": [
+          "Driver Parcels"
+        ]
+      }
+    },
+    "/api/v1/driver/parcels/{parcelId}/accept": {
+      "post": {
+        "operationId": "DriverParcelsController_accept",
+        "parameters": [
+          {
+            "name": "parcelId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Driver accept parcel shipment assignment (with vehicle capacity check)",
+        "tags": [
+          "Driver Parcels"
+        ]
+      }
+    },
+    "/api/v1/driver/parcels/{parcelId}/reject": {
+      "post": {
+        "operationId": "DriverParcelsController_reject",
+        "parameters": [
+          {
+            "name": "parcelId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Reject parcel dispatch offer",
+        "tags": [
+          "Driver Parcels"
+        ]
+      }
+    },
+    "/api/v1/driver/parcels/{parcelId}/pod/upload-url": {
+      "post": {
+        "operationId": "DriverParcelsController_podUpload",
+        "parameters": [
+          {
+            "name": "parcelId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Request pre-signed upload URL for pickup or delivery POD evidence photo",
+        "tags": [
+          "Driver Parcels"
+        ]
+      }
+    },
+    "/api/v1/driver/parcels/{parcelId}/cancel": {
+      "post": {
+        "operationId": "DriverParcelsController_cancel",
+        "parameters": [
+          {
+            "name": "parcelId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Driver cancel matched parcel pre-pickup",
+        "tags": [
+          "Driver Parcels"
+        ]
+      }
+    },
+    "/api/v1/driver/parcels/{parcelId}/damage-report": {
+      "post": {
+        "operationId": "DriverParcelsController_damageReport",
+        "parameters": [
+          {
+            "name": "parcelId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DriverParcelDamageReportDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Driver submit damage/loss/delay report on parcel",
+        "tags": [
+          "Driver Parcels"
+        ]
+      }
+    },
+    "/api/v1/driver/parcels/{parcelId}/status": {
+      "post": {
+        "operationId": "DriverParcelsController_advance",
+        "parameters": [
+          {
+            "name": "parcelId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DriverUpdateParcelStatusDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Advance parcel status with pickup/delivery OTP, POD photo keys, or failed/return state",
+        "tags": [
+          "Driver Parcels"
+        ]
+      }
+    },
+    "/api/v1/wallet/topup/intent": {
+      "post": {
+        "operationId": "PaymentsController_topupIntent",
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TopupIntentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Initiate payment intent for consumer wallet top-up",
+        "tags": [
+          "Payments & Webhooks"
+        ]
+      }
+    },
+    "/api/v1/payments/intents": {
+      "post": {
+        "operationId": "PaymentsController_genericIntent",
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TopupIntentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Initiate generic payment intent",
+        "tags": [
+          "Payments & Webhooks"
+        ]
+      }
+    },
+    "/api/v1/payments/webhooks/{gateway}": {
+      "post": {
+        "operationId": "PaymentsController_webhook",
+        "parameters": [
+          {
+            "name": "gateway",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Signed payment gateway webhook receiver with replay deduplication",
+        "tags": [
+          "Payments & Webhooks"
+        ]
+      }
+    },
+    "/api/v1/payments/sandbox/{paymentId}/confirm": {
+      "post": {
+        "operationId": "PaymentsController_sandboxConfirm",
+        "parameters": [
+          {
+            "name": "paymentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Isolated sandbox payment confirmation (disabled in production)",
+        "tags": [
+          "Payments & Webhooks"
+        ]
+      }
+    },
+    "/api/v1/rides/{rideId}/messages": {
+      "get": {
+        "operationId": "CommsController_getMessages",
+        "parameters": [
+          {
+            "name": "rideId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Fetch persisted in-ride chat messages",
+        "tags": [
+          "Chat, Notifications & Calling"
+        ]
+      },
+      "post": {
+        "operationId": "CommsController_sendMessage",
+        "parameters": [
+          {
+            "name": "rideId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendChatDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Send and broadcast persistent in-ride chat message",
+        "tags": [
+          "Chat, Notifications & Calling"
+        ]
+      }
+    },
+    "/api/v1/rides/{rideId}/call-relay": {
+      "get": {
+        "operationId": "CommsController_callRelay",
+        "parameters": [
+          {
+            "name": "rideId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Check masked voice-call relay availability without exposing raw mobile numbers",
+        "tags": [
+          "Chat, Notifications & Calling"
+        ]
+      }
+    },
+    "/api/v1/notifications": {
+      "get": {
+        "operationId": "CommsController_notifications",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List authenticated user notifications",
+        "tags": [
+          "Chat, Notifications & Calling"
+        ]
+      }
+    },
+    "/api/v1/notifications/{id}/read": {
+      "patch": {
+        "operationId": "CommsController_markRead",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Mark notification read",
+        "tags": [
+          "Chat, Notifications & Calling"
+        ]
+      }
+    },
+    "/api/v1/support/reasons": {
+      "get": {
+        "operationId": "SupportSafetyController_reasons",
+        "parameters": [
+          {
+            "name": "type",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "locale",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List localized support/cancellation/review reasons by type (1..8)",
+        "tags": [
+          "Support & Safety"
+        ]
+      }
+    },
+    "/api/v1/support/tickets": {
+      "post": {
+        "operationId": "SupportSafetyController_createTicket",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTicketDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Submit customer or driver support ticket",
+        "tags": [
+          "Support & Safety"
+        ]
+      },
+      "get": {
+        "operationId": "SupportSafetyController_myTickets",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List user submitted support tickets",
+        "tags": [
+          "Support & Safety"
+        ]
+      }
+    },
+    "/api/v1/support/tickets/{ticketId}": {
+      "get": {
+        "operationId": "SupportSafetyController_ticketDetail",
+        "parameters": [
+          {
+            "name": "ticketId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get support ticket detail & message thread",
+        "tags": [
+          "Support & Safety"
+        ]
+      }
+    },
+    "/api/v1/support/tickets/{ticketId}/messages": {
+      "post": {
+        "operationId": "SupportSafetyController_replyTicket",
+        "parameters": [
+          {
+            "name": "ticketId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplyTicketDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Reply on a support ticket",
+        "tags": [
+          "Support & Safety"
+        ]
+      }
+    },
+    "/api/v1/rides/{rideId}/sos": {
+      "post": {
+        "operationId": "SupportSafetyController_sos",
+        "parameters": [
+          {
+            "name": "rideId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TriggerSosDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Trigger SOS safety incident and mint short-lived trip share token",
+        "tags": [
+          "Support & Safety"
+        ]
+      }
+    },
+    "/api/v1/safety/share/{token}": {
+      "get": {
+        "operationId": "SupportSafetyController_sharedTrip",
+        "parameters": [
+          {
+            "name": "token",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Public token-gated live trip share view",
+        "tags": [
+          "Support & Safety"
+        ]
+      }
+    },
+    "/api/v1/admin/dashboard/metrics": {
+      "get": {
+        "operationId": "AdminController_metrics",
+        "parameters": [
+          {
+            "name": "preset",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "countryCode",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "regionSlug",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "rideType",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Fetch dynamic live operational dashboard metrics with date & region filters",
+        "tags": [
+          "Admin Portal"
+        ]
+      }
+    },
+    "/api/v1/admin/users": {
+      "get": {
+        "operationId": "AdminController_users",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "countryCode",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Search consumers",
+        "tags": [
+          "Admin Portal"
+        ]
+      }
+    },
+    "/api/v1/admin/riders": {
+      "get": {
+        "operationId": "AdminController_riders",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "countryCode",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List riders with pagination, search and country/status filters",
+        "tags": [
+          "Admin Portal"
+        ]
+      }
+    },
+    "/api/v1/admin/riders/{userId}": {
+      "get": {
+        "operationId": "AdminController_riderDetail",
+        "parameters": [
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Inspect rider profile, rides, parcels, wallet and tickets",
+        "tags": [
+          "Admin Portal"
+        ]
+      }
+    },
+    "/api/v1/admin/users/{userId}/status": {
+      "patch": {
+        "operationId": "AdminController_userStatus",
+        "parameters": [
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Suspend or reactivate consumer account",
+        "tags": [
+          "Admin Portal"
+        ]
+      }
+    },
+    "/api/v1/admin/riders/{userId}/status": {
+      "patch": {
+        "operationId": "AdminController_riderStatus",
+        "parameters": [
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Suspend, reactivate or approve deletion of rider account",
+        "tags": [
+          "Admin Portal"
+        ]
+      }
+    },
+    "/api/v1/admin/drivers": {
+      "get": {
+        "operationId": "AdminController_drivers",
+        "parameters": [
+          {
+            "name": "kycStatus",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "onlineStatus",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List drivers filtered by KYC status, online status & search",
+        "tags": [
+          "Admin Portal"
+        ]
+      }
+    },
+    "/api/v1/admin/drivers/{driverId}": {
+      "get": {
+        "operationId": "AdminController_driverDetail",
+        "parameters": [
+          {
+            "name": "driverId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Inspect driver profile, KYC documents, vehicles, earnings and history",
+        "tags": [
+          "Admin Portal"
+        ]
+      }
+    },
+    "/api/v1/admin/drivers/{driverId}/documents/{docId}/review": {
+      "post": {
+        "operationId": "AdminController_reviewDoc",
+        "parameters": [
+          {
+            "name": "driverId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "docId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Approve, reject or request resubmission of individual driver KYC document",
+        "tags": [
+          "Admin Portal"
+        ]
+      }
+    },
+    "/api/v1/admin/drivers/{driverId}/kyc-review": {
+      "post": {
+        "operationId": "AdminController_kycReview",
+        "parameters": [
+          {
+            "name": "driverId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Approve, reject, request resubmission or suspend driver KYC",
+        "tags": [
+          "Admin Portal"
+        ]
+      }
+    },
+    "/api/v1/admin/drivers/{driverId}/status": {
+      "patch": {
+        "operationId": "AdminController_driverSuspension",
+        "parameters": [
+          {
+            "name": "driverId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Suspend or reactivate driver account",
+        "tags": [
+          "Admin Portal"
+        ]
+      }
+    },
+    "/api/v1/admin/vehicles": {
+      "get": {
+        "operationId": "AdminController_vehicles",
+        "parameters": [
+          {
+            "name": "status",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "categorySlug",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List registered vehicles with status/category filter",
+        "tags": [
+          "Admin Portal"
+        ]
+      }
+    },
+    "/api/v1/admin/vehicles/{vehicleId}/review": {
+      "post": {
+        "operationId": "AdminController_reviewVehicle",
+        "parameters": [
+          {
+            "name": "vehicleId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Approve or reject registered vehicle inspection",
+        "tags": [
+          "Admin Portal"
+        ]
+      }
+    },
+    "/api/v1/admin/rides": {
+      "get": {
+        "operationId": "AdminController_rides",
+        "parameters": [
+          {
+            "name": "statusCode",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "regionSlug",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Inspect rides with filters (redacting OTPs)",
+        "tags": [
+          "Admin Portal"
+        ]
+      }
+    },
+    "/api/v1/admin/rides/{rideId}": {
+      "get": {
+        "operationId": "AdminController_rideDetail",
+        "parameters": [
+          {
+            "name": "rideId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Inspect ride detail, timeline events, dispatch offers and driver telemetry",
+        "tags": [
+          "Admin Portal"
+        ]
+      }
+    },
+    "/api/v1/admin/rides/{rideId}/reassign": {
+      "post": {
+        "operationId": "AdminController_reassignRide",
+        "parameters": [
+          {
+            "name": "rideId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Reassign ride atomically to eligible approved online driver",
+        "tags": [
+          "Admin Portal"
+        ]
+      }
+    },
+    "/api/v1/admin/rides/{rideId}/reassign-or-cancel": {
+      "post": {
+        "operationId": "AdminController_intervene",
+        "parameters": [
+          {
+            "name": "rideId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Operations intervention to cancel stuck ride",
+        "tags": [
+          "Admin Portal"
+        ]
+      }
+    },
+    "/api/v1/admin/parcels": {
+      "get": {
+        "operationId": "AdminController_parcels",
+        "parameters": [
+          {
+            "name": "status",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "scope",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List parcel shipments across domestic & international scopes",
+        "tags": [
+          "Admin Portal"
+        ]
+      }
+    },
+    "/api/v1/admin/parcels/claims": {
+      "get": {
+        "operationId": "AdminController_claims",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List parcel claims queue",
+        "tags": [
+          "Admin Portal"
+        ]
+      }
+    },
+    "/api/v1/admin/parcels/{parcelId}": {
+      "get": {
+        "operationId": "AdminController_parcelDetail",
+        "parameters": [
+          {
+            "name": "parcelId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Inspect parcel order detail, events, offers & claims",
+        "tags": [
+          "Admin Portal"
+        ]
+      }
+    },
+    "/api/v1/admin/parcels/{parcelId}/assign-driver": {
+      "post": {
+        "operationId": "AdminController_assignParcelDriver",
+        "parameters": [
+          {
+            "name": "parcelId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Assign eligible capacity-checked driver to parcel order",
+        "tags": [
+          "Admin Portal"
+        ]
+      }
+    },
+    "/api/v1/admin/parcels/claims/{claimId}/resolve": {
+      "post": {
+        "operationId": "AdminController_resolveClaim",
+        "parameters": [
+          {
+            "name": "claimId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Resolve parcel damage/loss claim and settle optional wallet refund",
+        "tags": [
+          "Admin Portal"
+        ]
+      }
+    },
+    "/api/v1/admin/vehicle-categories": {
+      "get": {
+        "operationId": "AdminController_vehicleCats",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List all vehicle categories & capacity specs",
+        "tags": [
+          "Admin Portal"
+        ]
+      }
+    },
+    "/api/v1/admin/vehicle-categories/{slug}": {
+      "put": {
+        "operationId": "AdminController_upsertVehicleCat",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update or create vehicle category specs",
+        "tags": [
+          "Admin Portal"
+        ]
+      }
+    },
+    "/api/v1/admin/service-categories": {
+      "get": {
+        "operationId": "AdminController_serviceCats",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List all service categories (Daily, Pool, Rental, Outstation, Tempo, Corporate, Parcel)",
+        "tags": [
+          "Admin Portal"
+        ]
+      }
+    },
+    "/api/v1/admin/service-categories/{slug}": {
+      "put": {
+        "operationId": "AdminController_upsertServiceCat",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Enable/disable or update service category",
+        "tags": [
+          "Admin Portal"
+        ]
+      }
+    },
+    "/api/v1/admin/countries": {
+      "get": {
+        "operationId": "AdminController_countries",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List country configurations",
+        "tags": [
+          "Admin Portal"
+        ]
+      }
+    },
+    "/api/v1/admin/countries/{iso2}": {
+      "put": {
+        "operationId": "AdminController_upsertCountry",
+        "parameters": [
+          {
+            "name": "iso2",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Configure country service availability & currency",
+        "tags": [
+          "Admin Portal"
+        ]
+      }
+    },
+    "/api/v1/admin/regions": {
+      "get": {
+        "operationId": "AdminController_regions",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List GeoJSON service regions",
+        "tags": [
+          "Admin Portal"
+        ]
+      }
+    },
+    "/api/v1/admin/regions/{regionSlug}": {
+      "put": {
+        "operationId": "AdminController_upsertRegion",
+        "parameters": [
+          {
+            "name": "regionSlug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create or update GeoJSON service region",
+        "tags": [
+          "Admin Portal"
+        ]
+      }
+    },
+    "/api/v1/admin/pricing-rules": {
+      "get": {
+        "operationId": "AdminController_pricingRules",
+        "parameters": [
+          {
+            "name": "regionSlug",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List versioned pricing rules",
+        "tags": [
+          "Admin Portal"
+        ]
+      },
+      "put": {
+        "operationId": "AdminController_publishPricing",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Publish new versioned pricing rule",
+        "tags": [
+          "Admin Portal"
+        ]
+      }
+    },
+    "/api/v1/admin/pricing-rules/{ruleId}/status": {
+      "patch": {
+        "operationId": "AdminController_togglePricing",
+        "parameters": [
+          {
+            "name": "ruleId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Activate or deactivate pricing rule version",
+        "tags": [
+          "Admin Portal"
+        ]
+      }
+    },
+    "/api/v1/admin/payments": {
+      "get": {
+        "operationId": "AdminController_payments",
+        "parameters": [
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List payment records",
+        "tags": [
+          "Admin Portal"
+        ]
+      }
+    },
+    "/api/v1/admin/wallets": {
+      "get": {
+        "operationId": "AdminController_wallets",
+        "parameters": [
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List user & driver wallets",
+        "tags": [
+          "Admin Portal"
+        ]
+      }
+    },
+    "/api/v1/admin/ledger/transactions": {
+      "get": {
+        "operationId": "AdminController_ledgerTxns",
+        "parameters": [
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List immutable wallet transactions & balanced double-entry journals",
+        "tags": [
+          "Admin Portal"
+        ]
+      }
+    },
+    "/api/v1/admin/refunds": {
+      "get": {
+        "operationId": "AdminController_refunds",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List processed refunds",
+        "tags": [
+          "Admin Portal"
+        ]
+      },
+      "post": {
+        "operationId": "AdminController_createRefund",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Process idempotent balanced refund to user wallet",
+        "tags": [
+          "Admin Portal"
+        ]
+      }
+    },
+    "/api/v1/admin/wallet/adjustments": {
+      "post": {
+        "operationId": "AdminController_adjustWallet",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Audited balanced wallet credit or debit adjustment",
+        "tags": [
+          "Admin Portal"
+        ]
+      }
+    },
+    "/api/v1/admin/payouts": {
+      "get": {
+        "operationId": "AdminController_payouts",
+        "parameters": [
+          {
+            "name": "status",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List driver payout requests",
+        "tags": [
+          "Admin Portal"
+        ]
+      }
+    },
+    "/api/v1/admin/payouts/{payoutId}/approve": {
+      "post": {
+        "operationId": "AdminController_approvePayout",
+        "parameters": [
+          {
+            "name": "payoutId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Approve queued driver payout",
+        "tags": [
+          "Admin Portal"
+        ]
+      }
+    },
+    "/api/v1/admin/payouts/{payoutId}/reject": {
+      "post": {
+        "operationId": "AdminController_rejectPayout",
+        "parameters": [
+          {
+            "name": "payoutId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Reject queued driver payout and reverse wallet debit hold atomically",
+        "tags": [
+          "Admin Portal"
+        ]
+      }
+    },
+    "/api/v1/admin/payouts/batch": {
+      "post": {
+        "operationId": "AdminController_payoutBatch",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Approve queued driver payout batch",
+        "tags": [
+          "Admin Portal"
+        ]
+      }
+    },
+    "/api/v1/admin/promotions": {
+      "get": {
+        "operationId": "AdminController_listPromos",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List promo codes",
+        "tags": [
+          "Admin Portal"
+        ]
+      },
+      "post": {
+        "operationId": "AdminController_createPromo",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create promo code",
+        "tags": [
+          "Admin Portal"
+        ]
+      }
+    },
+    "/api/v1/admin/promotions/{promoId}": {
+      "patch": {
+        "operationId": "AdminController_updatePromo",
+        "parameters": [
+          {
+            "name": "promoId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update or toggle promo code",
+        "tags": [
+          "Admin Portal"
+        ]
+      }
+    },
+    "/api/v1/admin/rewards/overview": {
+      "get": {
+        "operationId": "AdminController_rewardsOverview",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Inspect Ride Pass plans, active passes, referrals and reward ledger",
+        "tags": [
+          "Admin Portal"
+        ]
+      }
+    },
+    "/api/v1/admin/ride-passes/plans": {
+      "put": {
+        "operationId": "AdminController_upsertPassPlan",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create or update Ride Pass subscription plan",
+        "tags": [
+          "Admin Portal"
+        ]
+      }
+    },
+    "/api/v1/admin/notifications": {
+      "get": {
+        "operationId": "AdminController_listNotifications",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List recent sent system notifications",
+        "tags": [
+          "Admin Portal"
+        ]
+      },
+      "post": {
+        "operationId": "AdminController_sendNotification",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Send targeted rider, driver or regional announcement",
+        "tags": [
+          "Admin Portal"
+        ]
+      }
+    },
+    "/api/v1/admin/support/tickets": {
+      "get": {
+        "operationId": "AdminController_tickets",
+        "parameters": [
+          {
+            "name": "status",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "reporterRole",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List consumer & driver support tickets",
+        "tags": [
+          "Admin Portal"
+        ]
+      }
+    },
+    "/api/v1/admin/support/tickets/{ticketId}": {
+      "get": {
+        "operationId": "AdminController_ticketDetail",
+        "parameters": [
+          {
+            "name": "ticketId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Inspect support ticket thread",
+        "tags": [
+          "Admin Portal"
+        ]
+      },
+      "patch": {
+        "operationId": "AdminController_updateTicket",
+        "parameters": [
+          {
+            "name": "ticketId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update support ticket status, assignment or resolution notes",
+        "tags": [
+          "Admin Portal"
+        ]
+      }
+    },
+    "/api/v1/admin/support/tickets/{ticketId}/reply": {
+      "post": {
+        "operationId": "AdminController_replyTicket",
+        "parameters": [
+          {
+            "name": "ticketId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Reply to support ticket",
+        "tags": [
+          "Admin Portal"
+        ]
+      }
+    },
+    "/api/v1/admin/support/reasons": {
+      "get": {
+        "operationId": "AdminController_reasons",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List configured support & cancellation reasons",
+        "tags": [
+          "Admin Portal"
+        ]
+      },
+      "put": {
+        "operationId": "AdminExtendedController_upsertSupportReason",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create, update or archive localized Support & Cancellation Reasons",
+        "tags": [
+          "Admin Extended Platform"
+        ]
+      }
+    },
+    "/api/v1/admin/sos": {
+      "get": {
+        "operationId": "AdminController_sosList",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List active and historical SOS safety incidents",
+        "tags": [
+          "Admin Portal"
+        ]
+      }
+    },
+    "/api/v1/admin/sos/{incidentId}/acknowledge": {
+      "post": {
+        "operationId": "AdminController_ackSos",
+        "parameters": [
+          {
+            "name": "incidentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Acknowledge active SOS incident",
+        "tags": [
+          "Admin Portal"
+        ]
+      }
+    },
+    "/api/v1/admin/sos/{incidentId}/resolve": {
+      "post": {
+        "operationId": "AdminController_resolveSos",
+        "parameters": [
+          {
+            "name": "incidentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Resolve SOS incident",
+        "tags": [
+          "Admin Portal"
+        ]
+      }
+    },
+    "/api/v1/admin/app-configs": {
+      "get": {
+        "operationId": "AdminController_listConfigs",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List platform configuration records",
+        "tags": [
+          "Admin Portal"
+        ]
+      },
+      "put": {
+        "operationId": "AdminController_updateConfig",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Publish app configuration, legal policy URLs & minimum versions",
+        "tags": [
+          "Admin Portal"
+        ]
+      }
+    },
+    "/api/v1/admin/admin-users": {
+      "get": {
+        "operationId": "AdminController_listAdmins",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List administrator accounts (Super Admin only)",
+        "tags": [
+          "Admin Portal"
+        ]
+      },
+      "post": {
+        "operationId": "AdminController_createAdmin",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create new administrator account with Argon2id password & TOTP MFA secret",
+        "tags": [
+          "Admin Portal"
+        ]
+      }
+    },
+    "/api/v1/admin/admin-users/{adminId}": {
+      "patch": {
+        "operationId": "AdminController_updateAdmin",
+        "parameters": [
+          {
+            "name": "adminId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update administrator role or active status (Super Admin only)",
+        "tags": [
+          "Admin Portal"
+        ]
+      }
+    },
+    "/api/v1/admin/roles": {
+      "get": {
+        "operationId": "AdminController_roles",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Inspect platform RBAC role-to-permission matrix",
+        "tags": [
+          "Admin Portal"
+        ]
+      }
+    },
+    "/api/v1/admin/audit-logs": {
+      "get": {
+        "operationId": "AdminController_auditLogs",
+        "parameters": [
+          {
+            "name": "action",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "resourceType",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Query immutable admin audit log trail",
+        "tags": [
+          "Admin Portal"
+        ]
+      }
+    },
+    "/api/v1/admin/reports/summary": {
+      "get": {
+        "operationId": "AdminController_reportSummary",
+        "parameters": [
+          {
+            "name": "from",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "regionSlug",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Generate currency-separated operational & financial analytics report",
+        "tags": [
+          "Admin Portal"
+        ]
+      }
+    },
+    "/api/v1/admin/reports/export": {
+      "get": {
+        "operationId": "AdminController_exportCsv",
+        "parameters": [
+          {
+            "name": "dataset",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Export rides, parcels, payments or audit_logs CSV report (sensitive fields redacted)",
+        "tags": [
+          "Admin Portal"
+        ]
+      }
+    },
+    "/api/v1/admin/dashboard/overview": {
+      "get": {
+        "operationId": "AdminExtendedController_dashboardOverview",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Expanded KTS-parity dashboard metrics (rides, riders, drivers, logistics, multi-currency finance, trends)",
+        "tags": [
+          "Admin Extended Platform"
+        ]
+      }
+    },
+    "/api/v1/admin/reports/daily-rides": {
+      "get": {
+        "operationId": "AdminExtendedController_dailyRideReports",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Paginated Daily Ride Reports with full filter suite & matching status summaries",
+        "tags": [
+          "Admin Extended Platform"
+        ]
+      }
+    },
+    "/api/v1/admin/reports/daily-rides/export": {
+      "get": {
+        "operationId": "AdminExtendedController_exportDailyRides",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Export filtered Daily Ride Reports CSV with formula-injection protection & phone masking",
+        "tags": [
+          "Admin Extended Platform"
+        ]
+      }
+    },
+    "/api/v1/admin/reports/pool-rides": {
+      "get": {
+        "operationId": "AdminExtendedController_poolRideReports",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Pool ride reports distinguishing shared trips vs passenger bookings",
+        "tags": [
+          "Admin Extended Platform"
+        ]
+      }
+    },
+    "/api/v1/admin/outstation/requests": {
+      "get": {
+        "operationId": "AdminExtendedController_listOutstation",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List Outstation trip requests with driver bids and summary totals",
+        "tags": [
+          "Admin Extended Platform"
+        ]
+      },
+      "post": {
+        "operationId": "AdminExtendedController_createOutstation",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create Outstation trip request for dispatch & bidding board",
+        "tags": [
+          "Admin Extended Platform"
+        ]
+      }
+    },
+    "/api/v1/admin/outstation/requests/{requestId}/bids": {
+      "post": {
+        "operationId": "AdminExtendedController_bidOutstation",
+        "parameters": [
+          {
+            "name": "requestId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Record Outstation bid from Outstation-KYC approved driver",
+        "tags": [
+          "Admin Extended Platform"
+        ]
+      }
+    },
+    "/api/v1/admin/outstation/requests/{requestId}/bids/{bidId}/accept": {
+      "post": {
+        "operationId": "AdminExtendedController_acceptOutstationBid",
+        "parameters": [
+          {
+            "name": "requestId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "bidId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Atomically accept single Outstation bid using MongoDB ACID transaction",
+        "tags": [
+          "Admin Extended Platform"
+        ]
+      }
+    },
+    "/api/v1/admin/analytics/system": {
+      "get": {
+        "operationId": "AdminExtendedController_systemAnalytics",
+        "parameters": [
+          {
+            "name": "from",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "includeTest",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "System analytics reconciling ride rates, segment shares & recognized platform revenue",
+        "tags": [
+          "Admin Extended Platform"
+        ]
+      }
+    },
+    "/api/v1/admin/analytics/retention": {
+      "get": {
+        "operationId": "AdminExtendedController_retentionAnalytics",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Customer retention analytics with repeat rate formulas, top corridors & hourly demand",
+        "tags": [
+          "Admin Extended Platform"
+        ]
+      }
+    },
+    "/api/v1/admin/analytics/revenue": {
+      "get": {
+        "operationId": "AdminExtendedController_revenueAnalytics",
+        "parameters": [
+          {
+            "name": "includeSandbox",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Currency-separated revenue analytics and transparent month-end projections",
+        "tags": [
+          "Admin Extended Platform"
+        ]
+      }
+    },
+    "/api/v1/admin/payments/logs": {
+      "get": {
+        "operationId": "AdminExtendedController_paymentLogs",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Sanitized payment gateway logs (tokens/secrets stripped, sandbox flagged)",
+        "tags": [
+          "Admin Extended Platform"
+        ]
+      }
+    },
+    "/api/v1/admin/vehicle-categories/reorder": {
+      "patch": {
+        "operationId": "AdminExtendedController_reorderSegments",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Persist ordered vehicle segment display positions",
+        "tags": [
+          "Admin Extended Platform"
+        ]
+      }
+    },
+    "/api/v1/admin/vehicle-groups": {
+      "get": {
+        "operationId": "AdminExtendedController_listGroups",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List vehicle segment groupings",
+        "tags": [
+          "Admin Extended Platform"
+        ]
+      },
+      "put": {
+        "operationId": "AdminExtendedController_upsertGroup",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create or update vehicle segment group with circular parent protection",
+        "tags": [
+          "Admin Extended Platform"
+        ]
+      }
+    },
+    "/api/v1/admin/vehicle-models": {
+      "get": {
+        "operationId": "AdminExtendedController_listModels",
+        "parameters": [
+          {
+            "name": "isOutstation",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List vehicle model catalog & Outstation vehicle configurations",
+        "tags": [
+          "Admin Extended Platform"
+        ]
+      },
+      "post": {
+        "operationId": "AdminExtendedController_createModel",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create vehicle model catalog entry",
+        "tags": [
+          "Admin Extended Platform"
+        ]
+      }
+    },
+    "/api/v1/admin/vehicle-models/{id}/status": {
+      "patch": {
+        "operationId": "AdminExtendedController_modelStatus",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Activate, deactivate or archive vehicle model (no destructive deletion)",
+        "tags": [
+          "Admin Extended Platform"
+        ]
+      }
+    },
+    "/api/v1/admin/pricing-rules/preview": {
+      "get": {
+        "operationId": "AdminExtendedController_previewPricing",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Preview deterministic pricing hierarchy resolution",
+        "tags": [
+          "Admin Extended Platform"
+        ]
+      }
+    },
+    "/api/v1/admin/subscriptions/plans": {
+      "get": {
+        "operationId": "AdminExtendedController_listPlans",
+        "parameters": [
+          {
+            "name": "category",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List Driver daily segment, Outstation & Advertisement subscription plans",
+        "tags": [
+          "Admin Extended Platform"
+        ]
+      },
+      "put": {
+        "operationId": "AdminExtendedController_upsertPlan",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create or update backend-computed Driver or Ads subscription plan",
+        "tags": [
+          "Admin Extended Platform"
+        ]
+      }
+    },
+    "/api/v1/admin/subscriptions/sandbox-purchase": {
+      "post": {
+        "operationId": "AdminExtendedController_purchasePlan",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Issue sandbox driver subscription with immutable plan snapshot",
+        "tags": [
+          "Admin Extended Platform"
+        ]
+      }
+    },
+    "/api/v1/admin/subscriptions/records": {
+      "get": {
+        "operationId": "AdminExtendedController_listSubRecords",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List purchased driver subscriptions with live expiration check",
+        "tags": [
+          "Admin Extended Platform"
+        ]
+      }
+    },
+    "/api/v1/admin/ads": {
+      "get": {
+        "operationId": "AdminExtendedController_listAds",
+        "parameters": [
+          {
+            "name": "approvalStatus",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List Outstation advertisements and agency placements",
+        "tags": [
+          "Admin Extended Platform"
+        ]
+      },
+      "post": {
+        "operationId": "AdminExtendedController_createAd",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create advertisement record (pending approval; unavailable placements flagged)",
+        "tags": [
+          "Admin Extended Platform"
+        ]
+      }
+    },
+    "/api/v1/admin/ads/{adId}/review": {
+      "post": {
+        "operationId": "AdminExtendedController_reviewAd",
+        "parameters": [
+          {
+            "name": "adId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Approve or reject Outstation advertisement",
+        "tags": [
+          "Admin Extended Platform"
+        ]
+      }
+    },
+    "/api/v1/admin/drivers/{driverId}/scoped-kyc-review": {
+      "post": {
+        "operationId": "AdminExtendedController_scopedKyc",
+        "parameters": [
+          {
+            "name": "driverId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Independently approve or reject Daily Ride KYC vs Outstation KYC",
+        "tags": [
+          "Admin Extended Platform"
+        ]
+      }
+    },
+    "/api/v1/admin/vehicles/bulk-review": {
+      "post": {
+        "operationId": "AdminExtendedController_bulkVehicles",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Controlled bulk vehicle review enforcing per-vehicle expiry & compliance checks",
+        "tags": [
+          "Admin Extended Platform"
+        ]
+      }
+    },
+    "/api/v1/admin/locations/subdivisions": {
+      "get": {
+        "operationId": "AdminExtendedController_listSubdivisions",
+        "parameters": [
+          {
+            "name": "countryCode",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List country-aware State/District and City subdivisions",
+        "tags": [
+          "Admin Extended Platform"
+        ]
+      },
+      "put": {
+        "operationId": "AdminExtendedController_upsertSubdivision",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create or update administrative District/State/City subdivision",
+        "tags": [
+          "Admin Extended Platform"
+        ]
+      }
+    },
+    "/api/v1/admin/required-actions": {
+      "get": {
+        "operationId": "AdminExtendedController_listRequiredActions",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List configured Required Actions for drivers, vehicles and riders",
+        "tags": [
+          "Admin Extended Platform"
+        ]
+      },
+      "put": {
+        "operationId": "AdminExtendedController_upsertRequiredAction",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create or update whitelisted Required Action definition",
+        "tags": [
+          "Admin Extended Platform"
+        ]
+      }
+    },
+    "/api/v1/admin/site-content": {
+      "get": {
+        "operationId": "AdminExtendedController_listContent",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List draft and published Site Content pages & policies",
+        "tags": [
+          "Admin Extended Platform"
+        ]
+      },
+      "put": {
+        "operationId": "AdminExtendedController_upsertContent",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Save or publish versioned Site Content (drafts/policies)",
+        "tags": [
+          "Admin Extended Platform"
+        ]
+      }
+    },
+    "/api/v1/admin/email-templates": {
+      "get": {
+        "operationId": "AdminExtendedController_listEmailTemplates",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List LaSO Email Templates",
+        "tags": [
+          "Admin Extended Platform"
+        ]
+      },
+      "put": {
+        "operationId": "AdminExtendedController_upsertEmailTemplate",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Save or publish sanitized Email Template with version snapshot",
+        "tags": [
+          "Admin Extended Platform"
+        ]
+      }
+    },
+    "/api/v1/admin/email-templates/{templateKey}/preview": {
+      "get": {
+        "operationId": "AdminExtendedController_previewEmail",
+        "parameters": [
+          {
+            "name": "templateKey",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "locale",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Render sanitized LaSO-branded email preview with synthetic placeholder values",
+        "tags": [
+          "Admin Extended Platform"
+        ]
+      }
+    },
+    "/api/v1/admin/system/logs/summary": {
+      "get": {
+        "operationId": "AdminExtendedController_logsSummary",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Fetch 17-category operational log summary counters & health status",
+        "tags": [
+          "Admin Extended Platform"
+        ]
+      }
+    },
+    "/api/v1/admin/system/logs": {
+      "get": {
+        "operationId": "AdminExtendedController_queryLogs",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Query sanitized structured operational logs (no raw secrets or filesystem access)",
+        "tags": [
+          "Admin Extended Platform"
+        ]
+      }
+    },
+    "/api/v1/admin/system/info": {
+      "get": {
+        "operationId": "AdminExtendedController_systemInfo",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Inspect real Node.js runtime, RAM, CPU, disk & service health metrics",
+        "tags": [
+          "Admin Extended Platform"
+        ]
+      }
+    },
+    "/api/v1/admin/system/cache": {
+      "get": {
+        "operationId": "AdminExtendedController_listCache",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List safe Redis cache namespaces (sessions/OTP/locks/BullMQ excluded)",
+        "tags": [
+          "Admin Extended Platform"
+        ]
+      }
+    },
+    "/api/v1/admin/system/cache/invalidate": {
+      "post": {
+        "operationId": "AdminExtendedController_invalidateCache",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Safely invalidate a whitelisted Redis cache prefix with audit reason",
+        "tags": [
+          "Admin Extended Platform"
+        ]
+      }
+    },
+    "/api/v1/admin/dev/ride-generator/runs": {
+      "get": {
+        "operationId": "AdminExtendedController_listGenRuns",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List isolated synthetic ride generation test runs",
+        "tags": [
+          "Admin Extended Platform"
+        ]
+      }
+    },
+    "/api/v1/admin/dev/ride-generator/generate": {
+      "post": {
+        "operationId": "AdminExtendedController_genTestRides",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Generate strictly isolated synthetic test rides (disabled in staging/production)",
+        "tags": [
+          "Admin Extended Platform"
+        ]
+      }
+    },
+    "/api/v1/admin/dev/ride-generator/{runId}/cleanup": {
+      "post": {
+        "operationId": "AdminExtendedController_cleanupGenRun",
+        "parameters": [
+          {
+            "name": "runId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Clean up synthetic test rides belonging to a single test runId",
+        "tags": [
+          "Admin Extended Platform"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "LaSO Platform Production API",
+    "description": "Unified REST API for LaSO Consumer, Driver & Admin",
+    "version": "1.0.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http"
+      }
+    },
+    "schemas": {
+      "SendOtpDto": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "example": "+97517112233"
+          },
+          "countryCode": {
+            "type": "string",
+            "example": "BT",
+            "default": "BT"
+          },
+          "purpose": {
+            "type": "string",
+            "enum": [
+              "login",
+              "register",
+              "phone_change",
+              "delete_account"
+            ],
+            "default": "login"
+          }
+        },
+        "required": [
+          "phone"
+        ]
+      },
+      "VerifyOtpDto": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "example": "+97517112233"
+          },
+          "countryCode": {
+            "type": "string",
+            "example": "BT",
+            "default": "BT"
+          },
+          "otp": {
+            "type": "string",
+            "example": "123456"
+          },
+          "purpose": {
+            "type": "string",
+            "enum": [
+              "login",
+              "register",
+              "phone_change",
+              "delete_account"
+            ],
+            "default": "login"
+          },
+          "deviceUuid": {
+            "type": "string"
+          },
+          "platform": {
+            "type": "string"
+          },
+          "appVersion": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "phone",
+          "otp"
+        ]
+      },
+      "CompleteRegistrationDto": {
+        "type": "object",
+        "properties": {
+          "firstName": {
+            "type": "string",
+            "example": "Tashi"
+          },
+          "lastName": {
+            "type": "string",
+            "example": "Dorji"
+          },
+          "email": {
+            "type": "string",
+            "example": "tashi@example.com"
+          },
+          "preferredLocale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "dz",
+              "ne",
+              "hi",
+              "bn",
+              "te"
+            ],
+            "default": "en"
+          },
+          "acceptedTermsVersion": {
+            "type": "string",
+            "example": "2026-01"
+          },
+          "acceptedPrivacyVersion": {
+            "type": "string",
+            "example": "2026-01"
+          },
+          "acceptedTerms": {
+            "type": "boolean",
+            "example": true
+          },
+          "acceptedPrivacy": {
+            "type": "boolean",
+            "example": true
+          },
+          "referralCode": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "firstName",
+          "acceptedTermsVersion",
+          "acceptedPrivacyVersion",
+          "acceptedTerms",
+          "acceptedPrivacy"
+        ]
+      },
+      "RefreshTokenDto": {
+        "type": "object",
+        "properties": {
+          "refreshToken": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "refreshToken"
+        ]
+      },
+      "AdminLoginDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "admin@laso.bt"
+          },
+          "password": {
+            "type": "string"
+          },
+          "totpCode": {
+            "type": "string",
+            "example": "123456"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ]
+      },
+      "RequestAdminRecoveryDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "admin@laso.bt"
+          }
+        },
+        "required": [
+          "email"
+        ]
+      },
+      "ConfirmAdminRecoveryDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "recoveryToken": {
+            "type": "string"
+          },
+          "newPassword": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "recoveryToken",
+          "newPassword"
+        ]
+      },
+      "ChangeAdminPasswordDto": {
+        "type": "object",
+        "properties": {
+          "currentPassword": {
+            "type": "string"
+          },
+          "newPassword": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "currentPassword",
+          "newPassword"
+        ]
+      },
+      "VerifyMfaCodeDto": {
+        "type": "object",
+        "properties": {
+          "totpCode": {
+            "type": "string",
+            "example": "123456"
+          }
+        },
+        "required": [
+          "totpCode"
+        ]
+      },
+      "UpdateProfileDto": {
+        "type": "object",
+        "properties": {
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "preferredLocale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "dz",
+              "ne",
+              "hi",
+              "bn",
+              "te"
+            ]
+          },
+          "avatarUrl": {
+            "type": "string"
+          }
+        }
+      },
+      "AvatarUploadRequestDto": {
+        "type": "object",
+        "properties": {
+          "mimeType": {
+            "type": "string",
+            "example": "image/jpeg"
+          },
+          "sizeBytes": {
+            "type": "number",
+            "example": 102400
+          }
+        },
+        "required": [
+          "mimeType",
+          "sizeBytes"
+        ]
+      },
+      "RegisterDeviceDto": {
+        "type": "object",
+        "properties": {
+          "deviceUuid": {
+            "type": "string"
+          },
+          "platform": {
+            "type": "string"
+          },
+          "osVersion": {
+            "type": "string"
+          },
+          "appVersion": {
+            "type": "string"
+          },
+          "fcmToken": {
+            "type": "string"
+          },
+          "apnsToken": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "deviceUuid"
+        ]
+      },
+      "RecordConsentDto": {
+        "type": "object",
+        "properties": {
+          "documentType": {
+            "type": "string",
+            "enum": [
+              "terms",
+              "privacy",
+              "data_safety",
+              "marketing"
+            ]
+          },
+          "documentVersion": {
+            "type": "string"
+          },
+          "accepted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "documentType",
+          "documentVersion",
+          "accepted"
+        ]
+      },
+      "UpsertSavedPlaceDto": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "enum": [
+              "home",
+              "work",
+              "custom"
+            ]
+          },
+          "customName": {
+            "type": "string"
+          },
+          "addressText": {
+            "type": "string"
+          },
+          "latitude": {
+            "type": "number"
+          },
+          "longitude": {
+            "type": "number"
+          },
+          "placeId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "addressText",
+          "latitude",
+          "longitude"
+        ]
+      },
+      "AddRecentDestinationDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "addressText": {
+            "type": "string"
+          },
+          "latitude": {
+            "type": "number"
+          },
+          "longitude": {
+            "type": "number"
+          },
+          "placeId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "addressText",
+          "latitude",
+          "longitude"
+        ]
+      },
+      "AddEmergencyContactDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "countryCode": {
+            "type": "string"
+          },
+          "relationship": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "phone"
+        ]
+      },
+      "WaypointDto": {
+        "type": "object",
+        "properties": {
+          "latitude": {
+            "type": "number",
+            "example": 27.4682
+          },
+          "longitude": {
+            "type": "number",
+            "example": 89.6391
+          }
+        },
+        "required": [
+          "latitude",
+          "longitude"
+        ]
+      },
+      "RouteEstimateDto": {
+        "type": "object",
+        "properties": {
+          "pickupLatitude": {
+            "type": "number",
+            "example": 27.4712
+          },
+          "pickupLongitude": {
+            "type": "number",
+            "example": 89.6339
+          },
+          "destinationLatitude": {
+            "type": "number",
+            "example": 27.4032
+          },
+          "destinationLongitude": {
+            "type": "number",
+            "example": 89.4246
+          },
+          "vehicleCategorySlug": {
+            "type": "string",
+            "example": "laso-sedan"
+          },
+          "intermediates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WaypointDto"
+            }
+          },
+          "includeAlternatives": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "pickupLatitude",
+          "pickupLongitude",
+          "destinationLatitude",
+          "destinationLongitude"
+        ]
+      },
+      "RequestRideQuoteDto": {
+        "type": "object",
+        "properties": {
+          "pickupLatitude": {
+            "type": "number",
+            "example": 27.4712
+          },
+          "pickupLongitude": {
+            "type": "number",
+            "example": 89.6339
+          },
+          "pickupAddress": {
+            "type": "string"
+          },
+          "destinationLatitude": {
+            "type": "number",
+            "example": 27.4032
+          },
+          "destinationLongitude": {
+            "type": "number",
+            "example": 89.4246
+          },
+          "destinationAddress": {
+            "type": "string"
+          },
+          "rideType": {
+            "type": "number",
+            "enum": [
+              10,
+              11,
+              12,
+              20
+            ],
+            "default": 10
+          },
+          "vehicleCategorySlug": {
+            "type": "string"
+          },
+          "promoCode": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "pickupLatitude",
+          "pickupLongitude",
+          "pickupAddress",
+          "destinationLatitude",
+          "destinationLongitude",
+          "destinationAddress",
+          "rideType"
+        ]
+      },
+      "ValidatePromoDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "WELCOME25"
+          },
+          "quotedFareMinor": {
+            "type": "number",
+            "example": 15000
+          },
+          "vehicleCategorySlug": {
+            "type": "string"
+          },
+          "regionSlug": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "quotedFareMinor"
+        ]
+      },
+      "SubscribeRidePassDto": {
+        "type": "object",
+        "properties": {
+          "planCode": {
+            "type": "string",
+            "example": "THIMPHU_COMMUTER_30"
+          }
+        },
+        "required": [
+          "planCode"
+        ]
+      },
+      "CreateRideDto": {
+        "type": "object",
+        "properties": {
+          "fareQuoteToken": {
+            "type": "string"
+          },
+          "vehicleCategorySlug": {
+            "type": "string",
+            "example": "laso-sedan"
+          },
+          "rideType": {
+            "type": "number",
+            "example": 10
+          },
+          "paymentMethod": {
+            "type": "string",
+            "enum": [
+              "cash",
+              "wallet",
+              "card",
+              "upi"
+            ],
+            "default": "cash"
+          },
+          "promoCode": {
+            "type": "string"
+          },
+          "riderIsSelf": {
+            "type": "boolean"
+          },
+          "riderName": {
+            "type": "string"
+          },
+          "riderPhoneE164": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "fareQuoteToken",
+          "vehicleCategorySlug",
+          "rideType",
+          "paymentMethod"
+        ]
+      },
+      "CancelRideDto": {
+        "type": "object",
+        "properties": {
+          "reasonCode": {
+            "type": "string",
+            "example": "CHANGE_PLANS"
+          }
+        }
+      },
+      "ChangeDestinationDto": {
+        "type": "object",
+        "properties": {
+          "latitude": {
+            "type": "number"
+          },
+          "longitude": {
+            "type": "number"
+          },
+          "address": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "latitude",
+          "longitude",
+          "address"
+        ]
+      },
+      "SubmitReviewDto": {
+        "type": "object",
+        "properties": {
+          "rating": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "comment": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "rating"
+        ]
+      },
+      "DriverProfileOnboardingDto": {
+        "type": "object",
+        "properties": {
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "experienceYears": {
+            "type": "number"
+          },
+          "languages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "serviceRegionSlug": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "firstName"
+        ]
+      },
+      "RegisterDriverDocDto": {
+        "type": "object",
+        "properties": {
+          "docType": {
+            "type": "string",
+            "enum": [
+              "license",
+              "national_id",
+              "driver_photo",
+              "police_clearance",
+              "vehicle_rc",
+              "insurance",
+              "vehicle_inspection",
+              "commercial_permit",
+              "bank_passbook"
+            ]
+          },
+          "documentNumber": {
+            "type": "string"
+          },
+          "fileKey": {
+            "type": "string"
+          },
+          "expiryDate": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "docType",
+          "documentNumber",
+          "fileKey"
+        ]
+      },
+      "RegisterVehicleDto": {
+        "type": "object",
+        "properties": {
+          "categorySlug": {
+            "type": "string",
+            "example": "laso-sedan"
+          },
+          "plateNumber": {
+            "type": "string",
+            "example": "BP-1-A1234"
+          },
+          "makeModel": {
+            "type": "string",
+            "example": "Hyundai Aura"
+          },
+          "color": {
+            "type": "string"
+          },
+          "year": {
+            "type": "number"
+          },
+          "countryCode": {
+            "type": "string"
+          },
+          "ownershipType": {
+            "type": "string",
+            "enum": [
+              "owned",
+              "leased",
+              "fleet"
+            ]
+          },
+          "insuranceExpiry": {
+            "type": "string"
+          },
+          "registrationExpiry": {
+            "type": "string"
+          },
+          "eligibleRegionSlugs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "categorySlug",
+          "plateNumber",
+          "makeModel"
+        ]
+      },
+      "UpdateDriverProfileDto": {
+        "type": "object",
+        "properties": {
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "avatarUrl": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "experienceYears": {
+            "type": "number"
+          },
+          "languages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "serviceRegionSlug": {
+            "type": "string"
+          },
+          "emergencyContacts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "bankAccount": {
+            "type": "object"
+          }
+        }
+      },
+      "ToggleOnlineDto": {
+        "type": "object",
+        "properties": {
+          "onlineStatus": {
+            "type": "string",
+            "enum": [
+              "online",
+              "offline"
+            ]
+          },
+          "latitude": {
+            "type": "number"
+          },
+          "longitude": {
+            "type": "number"
+          },
+          "vehicleId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "onlineStatus"
+        ]
+      },
+      "DriverLocationPingDto": {
+        "type": "object",
+        "properties": {
+          "latitude": {
+            "type": "number"
+          },
+          "longitude": {
+            "type": "number"
+          },
+          "heading": {
+            "type": "number"
+          },
+          "speedMps": {
+            "type": "number"
+          },
+          "recordedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "latitude",
+          "longitude"
+        ]
+      },
+      "VerifyRideOtpDto": {
+        "type": "object",
+        "properties": {
+          "otp": {
+            "type": "string",
+            "example": "4826"
+          }
+        },
+        "required": [
+          "otp"
+        ]
+      },
+      "CompleteRideDto": {
+        "type": "object",
+        "properties": {
+          "actualDistanceMeters": {
+            "type": "number"
+          },
+          "actualDurationSeconds": {
+            "type": "number"
+          }
+        }
+      },
+      "RequestPayoutDto": {
+        "type": "object",
+        "properties": {
+          "amountMinor": {
+            "type": "number",
+            "example": 50000
+          },
+          "currencyCode": {
+            "type": "string"
+          },
+          "bankAccountLast4": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "amountMinor"
+        ]
+      },
+      "ParcelEntryDto": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "example": "Electronics Box"
+          },
+          "quantity": {
+            "type": "number",
+            "example": 1
+          },
+          "weightKg": {
+            "type": "number",
+            "example": 2.5
+          },
+          "size": {
+            "type": "string",
+            "enum": [
+              "small",
+              "medium",
+              "large",
+              "extra_large"
+            ]
+          },
+          "lengthCm": {
+            "type": "number",
+            "example": 30
+          },
+          "widthCm": {
+            "type": "number",
+            "example": 20
+          },
+          "heightCm": {
+            "type": "number",
+            "example": 15
+          }
+        },
+        "required": [
+          "label",
+          "quantity",
+          "weightKg",
+          "size",
+          "lengthCm",
+          "widthCm",
+          "heightCm"
+        ]
+      },
+      "ParcelQuoteDto": {
+        "type": "object",
+        "properties": {
+          "pickupLatitude": {
+            "type": "number"
+          },
+          "pickupLongitude": {
+            "type": "number"
+          },
+          "pickupAddress": {
+            "type": "string"
+          },
+          "destinationLatitude": {
+            "type": "number"
+          },
+          "destinationLongitude": {
+            "type": "number"
+          },
+          "destinationAddress": {
+            "type": "string"
+          },
+          "shipmentEntries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ParcelEntryDto"
+            }
+          },
+          "requestedVehicleType": {
+            "type": "string",
+            "enum": [
+              "bike",
+              "auto",
+              "mini_car",
+              "sedan",
+              "suv",
+              "cargo_van",
+              "mini_truck",
+              "truck"
+            ]
+          },
+          "isInternational": {
+            "type": "boolean"
+          },
+          "destinationCountryCode": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "pickupLatitude",
+          "pickupLongitude",
+          "pickupAddress",
+          "destinationLatitude",
+          "destinationLongitude",
+          "destinationAddress",
+          "shipmentEntries"
+        ]
+      },
+      "CreateParcelDto": {
+        "type": "object",
+        "properties": {
+          "pickupLatitude": {
+            "type": "number"
+          },
+          "pickupLongitude": {
+            "type": "number"
+          },
+          "pickupAddress": {
+            "type": "string"
+          },
+          "destinationLatitude": {
+            "type": "number"
+          },
+          "destinationLongitude": {
+            "type": "number"
+          },
+          "destinationAddress": {
+            "type": "string"
+          },
+          "shipmentEntries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ParcelEntryDto"
+            }
+          },
+          "requestedVehicleType": {
+            "type": "string",
+            "enum": [
+              "bike",
+              "auto",
+              "mini_car",
+              "sedan",
+              "suv",
+              "cargo_van",
+              "mini_truck",
+              "truck"
+            ]
+          },
+          "isInternational": {
+            "type": "boolean"
+          },
+          "destinationCountryCode": {
+            "type": "string"
+          },
+          "senderName": {
+            "type": "string"
+          },
+          "senderPhone": {
+            "type": "string"
+          },
+          "senderCountryCode": {
+            "type": "string"
+          },
+          "recipientName": {
+            "type": "string"
+          },
+          "recipientPhone": {
+            "type": "string"
+          },
+          "recipientCountryCode": {
+            "type": "string"
+          },
+          "vehicleType": {
+            "type": "string",
+            "enum": [
+              "bike",
+              "auto",
+              "mini_car",
+              "sedan",
+              "suv",
+              "cargo_van",
+              "mini_truck",
+              "truck"
+            ]
+          },
+          "paymentMethod": {
+            "type": "string",
+            "enum": [
+              "cash",
+              "wallet"
+            ],
+            "default": "cash"
+          },
+          "isFragile": {
+            "type": "boolean"
+          },
+          "specialHandling": {
+            "type": "string"
+          },
+          "declaredValueMinor": {
+            "type": "number"
+          },
+          "commodityCategory": {
+            "type": "string"
+          },
+          "customsInformation": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "pickupLatitude",
+          "pickupLongitude",
+          "pickupAddress",
+          "destinationLatitude",
+          "destinationLongitude",
+          "destinationAddress",
+          "shipmentEntries",
+          "senderName",
+          "senderPhone",
+          "recipientName",
+          "recipientPhone",
+          "vehicleType",
+          "paymentMethod"
+        ]
+      },
+      "CreateParcelClaimDto": {
+        "type": "object",
+        "properties": {
+          "claimType": {
+            "type": "string",
+            "enum": [
+              "damage",
+              "loss",
+              "delay",
+              "overcharge"
+            ]
+          },
+          "description": {
+            "type": "string"
+          },
+          "evidencePhotoKeys": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "claimedAmountMinor": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "claimType",
+          "description"
+        ]
+      },
+      "DriverParcelDamageReportDto": {
+        "type": "object",
+        "properties": {
+          "claimType": {
+            "type": "string",
+            "enum": [
+              "damage",
+              "loss",
+              "delay"
+            ]
+          },
+          "description": {
+            "type": "string"
+          },
+          "evidencePhotoKeys": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "claimType",
+          "description"
+        ]
+      },
+      "DriverUpdateParcelStatusDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "picked_up",
+              "in_transit",
+              "delivered",
+              "failed",
+              "return_requested",
+              "returned"
+            ]
+          },
+          "otp": {
+            "type": "string"
+          },
+          "photoKeys": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "TopupIntentDto": {
+        "type": "object",
+        "properties": {
+          "amountMinor": {
+            "type": "number",
+            "example": 50000
+          },
+          "currencyCode": {
+            "type": "string",
+            "example": "BTN"
+          },
+          "gateway": {
+            "type": "string",
+            "example": "sandbox"
+          }
+        },
+        "required": [
+          "amountMinor"
+        ]
+      },
+      "SendChatDto": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "string"
+          },
+          "clientMsgId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "body"
+        ]
+      },
+      "CreateTicketDto": {
+        "type": "object",
+        "properties": {
+          "rideId": {
+            "type": "string"
+          },
+          "parcelId": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "attachmentKeys": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "subject",
+          "description"
+        ]
+      },
+      "ReplyTicketDto": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "string"
+          },
+          "attachmentKeys": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "body"
+        ]
+      },
+      "TriggerSosDto": {
+        "type": "object",
+        "properties": {
+          "latitude": {
+            "type": "number"
+          },
+          "longitude": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "latitude",
+          "longitude"
+        ]
+      }
+    }
+  }
+}

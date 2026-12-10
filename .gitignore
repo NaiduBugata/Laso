@@ -1,0 +1,74 @@
+# Dependencies
+**/node_modules/
+**/vendor/
+
+# Environment variables and secrets
+**/.env
+**/.env.*
+!**/.env.example
+
+# Cryptographic keys, certificates & platform signing secrets
+*.pem
+*.key
+*.jks
+*.keystore
+*.p8
+*.p12
+*.mobileprovision
+backend/keys/
+admin-laravel/storage/*.key
+**/google-services.json
+**/GoogleService-Info.plist
+**/key.properties
+**/sentry.properties
+*.properties.local
+
+# Android & iOS native build artifacts and binaries
+*.apk
+*.aab
+*.ipa
+**/release/
+**/android/build/
+**/android/app/build/
+**/android/.gradle/
+**/android/.kotlin/
+**/android/.cxx/
+**/android/app/.cxx/
+**/android/local.properties
+**/ios/Pods/
+**/ios/build/
+
+# Expo, Metro, TypeScript & Web build outputs
+**/.expo/
+**/dist/
+**/web-build/
+**/.metro-health-check*
+*.tsbuildinfo
+
+# Laravel runtime caches, sessions, compiled views & local SQLite
+admin-laravel/bootstrap/cache/*.php
+!admin-laravel/bootstrap/cache/.gitignore
+admin-laravel/database/*.sqlite
+admin-laravel/storage/framework/sessions/*
+!admin-laravel/storage/framework/sessions/.gitignore
+admin-laravel/storage/framework/views/*
+!admin-laravel/storage/framework/views/.gitignore
+admin-laravel/storage/framework/cache/data/*
+!admin-laravel/storage/framework/cache/data/.gitignore
+admin-laravel/.phpunit.result.cache
+
+# Logs, uploads, tests, backups and IDE metadata
+*.log
+*.tmp
+*.temp
+*.bak
+backups/
+**/uploads/
+**/tmp/
+**/coverage/
+admin-web/test-results/
+admin-web/playwright-report/
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

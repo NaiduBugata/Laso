@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LASO - Ride Invoice</title>
+    <style>
+        /* Fallback styles for email clients that support CSS */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', 'Helvetica', sans-serif;
+            line-height: 1.6;
+            color: #1f2632;
+            background-color: #FDFFFC;
+        }
+        
+        .email-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: #FDFFFC;
+        }
+        
+        @media only screen and (max-width: 600px) {
+            .email-container {
+                width: 100% !important;
+            }
+            
+            .responsive-table {
+                width: 100% !important;
+            }
+            
+            .responsive-cell {
+                display: block !important;
+                width: 100% !important;
+                text-align: center !important;
+                padding: 10px !important;
+            }
+            
+            .hide-mobile {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body style="margin: 0; padding: 0; font-family: Arial, Helvetica, sans-serif; background-color: #FDFFFC; color: #1f2632;">
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background-color: #FDFFFC;">
+        <tr>
+            <td align="center" style="padding: 15px 0;">
+                <!-- Main Container -->
+                <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="600" style="max-width: 600px; background-color: #FDFFFC; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); overflow: hidden;">
+                    
+                    <!-- Header -->
+                    <tr>
+                        <td style="background-color: #000000; padding: 15px 25px; text-align: center;">
+                            <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
+                                <tr>
+                                    <td style="text-align: left; vertical-align: middle;">
+                                        <span style="color: #101827; font-size: 24px; font-weight: bold;">LASO</span>
+                                    </td>
+                                    <td style="text-align: right; vertical-align: middle;">
+                                        <div style="background-color: #FDFFFC; color: #000000; padding: 4px 10px; border-radius: 3px; font-weight: bold; font-size: 12px; display: inline-block;">
+                                            #D7E2A027
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                    
+                    <!-- Trip Date and Invoice Title -->
+                    <tr>
+                        <td style="padding: 15px 25px 10px;">
+                            <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
+                                <tr>
+                                    <td style="text-align: left;">
+                                        <p style="margin: 0; color: #707070; font-size: 12px; margin-bottom: 6px;">
+                                            Trip Date: July 2, 2025
+                                        </p>
+                                        <h1 style="margin: 0; color: #000000; font-size: 24px; font-weight: bold; letter-spacing: 1px;">
+                                            INVOICE
+                                        </h1>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                    
+                    <!-- User and Driver Info -->
+                    <tr>
+                        <td style="padding: 0 25px 15px;">
+                            <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
+                                <tr>
+                                    <!-- User Info -->
+                                    <td style="width: 50%; vertical-align: top; padding-right: 10px;">
+                                        <div style="background-color: #F3F3F3; padding: 12px; border-radius: 4px; border-left: 3px solid #000000;">
+                                            <h3 style="margin: 0 0 6px 0; color: #000000; font-size: 12px; font-weight: bold;">
+                                                PASSENGER
+                                            </h3>
+                                            <p style="margin: 0 0 3px 0; color: #000000; font-size: 14px; font-weight: bold;">
+                                                Vijay
+                                            </p>
+                                        </div>
+                                    </td>
+                                    
+                                    <!-- Driver Info -->
+                                    <td style="width: 50%; vertical-align: top; padding-left: 10px;">
+                                        <div style="background-color: #000000; padding: 12px; border-radius: 4px; text-align: center;">
+                                            <h3 style="margin: 0 0 6px 0; color: #FDFFFC; font-size: 12px; font-weight: bold;">
+                                                DRIVER
+                                            </h3>
+                                            <p style="margin: 0 0 3px 0; color: #FDFFFC; font-size: 14px; font-weight: bold;">
+                                                LASO Demo
+                                            </p>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                    
+                    <!-- Ride Information -->
+                    <tr>
+                        <td style="padding: 0 25px 15px;">
+                            <div style="background-color: #F3F3F3; padding: 12px; border-radius: 4px; border-left: 3px solid #000000;">
+                                <h3 style="margin: 0 0 10px 0; color: #000000; font-size: 14px; font-weight: bold;">
+                                    RIDE DETAILS
+                                </h3>
+                                
+                                <!-- Pickup Location -->
+                                <div style="margin-bottom: 12px;">
+                                    <p style="margin: 0 0 4px 0; color: #000000; font-size: 12px; font-weight: bold;">
+                                        • PICKUP LOCATION
+                                    </p>
+                                    <p style="margin: 0; color: #000000; font-size: 13px; line-height: 1.3;">
+                                        66, Shiv Vihar, Gokulpura, Jaipur, Rajasthan 303801, India
+                                    </p>
+                                    <p style="margin: 2px 0 0 0; color: #707070; font-size: 11px;">
+                                        <a href="https://maps.google.com/?q=26.936135,75.721435" style="color: #000000; text-decoration: none;">
+                                            📍 26.936135, 75.721435
+                                        </a>
+                                    </p>
+                                </div>
+                                
+                                <!-- Drop Location -->
+                                <div>
+                                    <p style="margin: 0 0 4px 0; color: #000000; font-size: 12px; font-weight: bold;">
+                                        • DROP LOCATION
+                                    </p>
+                                    <p style="margin: 0; color: #000000; font-size: 13px; line-height: 1.3;">
+                                        Rc Plaza, Hanumant Nagar, Ramesh Nagar, Gokulpura, Jaipur, Rajasthan, India
+                                    </p>
+                                    <p style="margin: 2px 0 0 0; color: #707070; font-size: 11px;">
+                                        <a href="https://maps.google.com/?q=26.935687,75.72390159999999" style="color: #000000; text-decoration: none;">
+                                            📍 26.935687, 75.723902
+                                        </a>
+                                    </p>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                    <!-- Fare Breakdown -->
+                    <tr>
+                        <td style="padding: 0 25px 15px;">
+                            <div style="background-color: #F3F3F3; padding: 12px; border-radius: 4px; border-left: 3px solid #000000;">
+                                <h3 style="margin: 0 0 10px 0; color: #000000; font-size: 14px; font-weight: bold;">
+                                    FARE BREAKDOWN
+                                </h3>
+                                
+                                <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
+                                    <tr>
+                                        <td style="padding: 4px 0; border-bottom: 1px solid #CCCCCC;">
+                                            <span style="color: #707070; font-size: 12px;">Base Fare</span>
+                                        </td>
+                                        <td style="padding: 4px 0; border-bottom: 1px solid #CCCCCC; text-align: right;">
+                                            <span style="color: #000000; font-size: 12px; font-weight: bold;">₹66.00</span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style="padding: 5px 0; border-bottom: 1px solid #CCCCCC;">
+                                            <span style="color: #707070; font-size: 14px;">Distance Charges</span>
+                                        </td>
+                                        <td style="padding: 5px 0; border-bottom: 1px solid #CCCCCC; text-align: right;">
+                                            <span style="color: #000000; font-size: 14px; font-weight: bold;">₹0.21</span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style="padding: 5px 0; border-bottom: 1px solid #CCCCCC;">
+                                            <span style="color: #707070; font-size: 14px;">Time Charges</span>
+                                        </td>
+                                        <td style="padding: 5px 0; border-bottom: 1px solid #CCCCCC; text-align: right;">
+                                            <span style="color: #000000; font-size: 14px; font-weight: bold;">₹5.00</span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style="padding: 5px 0; border-bottom: 1px solid #CCCCCC;">
+                                            <span style="color: #707070; font-size: 14px;">Waiting Charges</span>
+                                        </td>
+                                        <td style="padding: 5px 0; border-bottom: 1px solid #CCCCCC; text-align: right;">
+                                            <span style="color: #000000; font-size: 14px; font-weight: bold;">₹0.00</span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style="padding: 5px 0; border-bottom: 1px solid #CCCCCC;">
+                                            <span style="color: #707070; font-size: 14px;">Night Charges</span>
+                                        </td>
+                                        <td style="padding: 5px 0; border-bottom: 1px solid #CCCCCC; text-align: right;">
+                                            <span style="color: #000000; font-size: 14px; font-weight: bold;">₹0.00</span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style="padding: 5px 0; border-bottom: 1px solid #CCCCCC;">
+                                            <span style="color: #707070; font-size: 14px;">Airport Charges</span>
+                                        </td>
+                                        <td style="padding: 5px 0; border-bottom: 1px solid #CCCCCC; text-align: right;">
+                                            <span style="color: #000000; font-size: 14px; font-weight: bold;">₹0.00</span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style="padding: 5px 0; border-bottom: 1px solid #CCCCCC;">
+                                            <span style="color: #707070; font-size: 14px;">Platform Fee</span>
+                                        </td>
+                                        <td style="padding: 5px 0; border-bottom: 1px solid #CCCCCC; text-align: right;">
+                                            <span style="color: #000000; font-size: 14px; font-weight: bold;">₹0.00</span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style="padding: 8px 0 5px 0; border-bottom: 2px solid #000000;">
+                                            <span style="color: #000000; font-size: 15px; font-weight: bold;">Sub Total</span>
+                                        </td>
+                                        <td style="padding: 8px 0 5px 0; border-bottom: 2px solid #000000; text-align: right;">
+                                            <span style="color: #000000; font-size: 15px; font-weight: bold;">₹71.21</span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style="padding: 5px 0; border-bottom: 1px solid #CCCCCC;">
+                                            <span style="color: #707070; font-size: 14px;">GST (0%)</span>
+                                        </td>
+                                        <td style="padding: 5px 0; border-bottom: 1px solid #CCCCCC; text-align: right;">
+                                            <span style="color: #000000; font-size: 14px; font-weight: bold;">₹0.00</span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style="padding: 10px 8px; background-color: #000000; color: #FDFFFC; font-size: 16px; font-weight: bold; border-radius: 4px; text-align: center;">
+                                            TOTAL FARE
+                                        </td>
+                                        <td style="padding: 10px 8px; background-color: #000000; color: #FDFFFC; font-size: 16px; font-weight: bold; border-radius: 4px; text-align: center;">
+                                            ₹71.00
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                    <!-- Travel Information -->
+                    <tr>
+                        <td style="padding: 0 30px 20px;">
+                            <div style="background-color: #F3F3F3; padding: 15px; border-radius: 4px; border-left: 3px solid #000000;">
+                                <h3 style="margin: 0 0 12px 0; color: #000000; font-size: 16px; font-weight: bold;">
+                                    TRAVEL INFORMATION
+                                </h3>
+                                
+                                <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
+                                    <tr>
+                                        <td style="width: 33.33%; padding: 10px; text-align: center; background-color: #FDFFFC; border-radius: 4px; border: 1px solid #CCCCCC;">
+                                            <div style="color: #000000; font-size: 20px; font-weight: bold; margin-bottom: 3px;">
+                                                25 min
+                                            </div>
+                                            <div style="color: #707070; font-size: 12px;">
+                                                Total Time
+                                            </div>
+                                        </td>
+                                        <td style="width: 33.33%; padding: 10px; text-align: center; background-color: #FDFFFC; border-radius: 4px; border: 1px solid #CCCCCC;">
+                                            <div style="color: #000000; font-size: 20px; font-weight: bold; margin-bottom: 3px;">
+                                                0.014 km
+                                            </div>
+                                            <div style="color: #707070; font-size: 12px;">
+                                                Distance
+                                            </div>
+                                        </td>
+                                        <td style="width: 33.33%; padding: 10px; text-align: center; background-color: #FDFFFC; border-radius: 4px; border: 1px solid #CCCCCC;">
+                                            <div style="color: #000000; font-size: 16px; font-weight: bold; margin-bottom: 3px;">
+                                                01:36 PM
+                                            </div>
+                                            <div style="color: #707070; font-size: 12px;">
+                                                Trip Started
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                    <!-- Vehicle Details -->
+                    <tr>
+                        <td style="padding: 0 30px 20px;">
+                            <div style="background-color: #F3F3F3; padding: 15px; border-radius: 4px; border-left: 3px solid #000000;">
+                                <h3 style="margin: 0 0 12px 0; color: #000000; font-size: 16px; font-weight: bold;">
+                                    VEHICLE DETAILS
+                                </h3>
+                                
+                                <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
+                                    <tr>
+                                        <td style="padding: 5px 0; border-bottom: 1px solid #CCCCCC;">
+                                            <span style="color: #707070; font-size: 14px;">Vehicle Number</span>
+                                        </td>
+                                        <td style="padding: 5px 0; border-bottom: 1px solid #CCCCCC; text-align: right;">
+                                            <span style="color: #000000; font-size: 14px; font-weight: bold;">RJ14TF0977</span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style="padding: 5px 0; border-bottom: 1px solid #CCCCCC;">
+                                            <span style="color: #707070; font-size: 14px;">Vehicle Model</span>
+                                        </td>
+                                        <td style="padding: 5px 0; border-bottom: 1px solid #CCCCCC; text-align: right;">
+                                            <span style="color: #000000; font-size: 14px; font-weight: bold;">MARUTI SUZUKI DZIRE</span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style="padding: 5px 0;">
+                                            <span style="color: #707070; font-size: 14px;">Vehicle Color</span>
+                                        </td>
+                                        <td style="padding: 5px 0; text-align: right;">
+                                            <span style="color: #000000; font-size: 14px; font-weight: bold;">White</span>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                    <!-- Route Map -->
+                    <tr>
+                        <td style="padding: 0 30px 20px;">
+                            <div style="background-color: #F3F3F3; padding: 15px; border-radius: 4px; border-left: 3px solid #000000;">
+                                <h3 style="margin: 0 0 12px 0; color: #000000; font-size: 16px; font-weight: bold;">
+                                    ROUTE MAP
+                                </h3>
+                                
+                                <div style="text-align: center; background-color: #FDFFFC; border-radius: 4px; padding: 10px; border: 1px solid #CCCCCC;">
+                                    <p style="margin: 0; color: #64748B;">Offline route preview is not included in this demo.</p>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                    <!-- Footer -->
+                    <tr>
+                        <td style="background-color: #000000; padding: 20px; text-align: center;">
+                            <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
+                                <tr>
+                                    <td style="text-align: center; padding-bottom: 15px;">
+                                        <h3 style="margin: 0 0 8px 0; color: #FDFFFC; font-size: 16px; font-weight: bold;">
+                                            Stay Connected
+                                        </h3>
+                                        <p style="margin: 0; color: #FDFFFC; font-size: 13px; line-height: 1.4;">
+                                            Follow us on social media for updates and offers
+                                        </p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="text-align: center; padding-bottom: 15px;">
+                                        <a href="#" style="display: inline-block; margin: 0 8px; text-decoration: none;">
+                                            <span style="display: inline-block; width: 35px; height: 35px; background-color: #FDFFFC; border-radius: 50%; line-height: 35px; color: #000000; font-size: 16px; font-weight: bold;">f</span>
+                                        </a>
+                                        <a href="#" style="display: inline-block; margin: 0 8px; text-decoration: none;">
+                                            <span style="display: inline-block; width: 35px; height: 35px; background-color: #FDFFFC; border-radius: 50%; line-height: 35px; color: #000000; font-size: 16px; font-weight: bold;">t</span>
+                                        </a>
+                                        <a href="#" style="display: inline-block; margin: 0 8px; text-decoration: none;">
+                                            <span style="display: inline-block; width: 35px; height: 35px; background-color: #FDFFFC; border-radius: 50%; line-height: 35px; color: #000000; font-size: 16px; font-weight: bold;">i</span>
+                                        </a>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="text-align: center; border-top: 1px solid #707070; padding-top: 15px;">
+                                        <p style="margin: 0; color: #FDFFFC; font-size: 13px;">
+                                            © 2025 LASO. All rights reserved.
+                                        </p>
+                                        <p style="margin: 8px 0 0 0; color: #CCCCCC; font-size: 11px;">
+                                            This is an automated invoice generated for your ride.
+                                        </p>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</body>
+</html> 
