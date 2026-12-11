@@ -3,6 +3,7 @@ import { Alert, Linking, ScrollView, StyleSheet, Text, TouchableOpacity, View } 
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 import Button from "@/components/Button";
+import HeaderWithBack from "@/components/Header/HeaderWithBack";
 import SafeAreaWrapper from "@/components/SafeAreaWrapper";
 import { Colors } from "@/constants";
 import { LocalSimulationService } from "@/src/services/simulation/LocalSimulationService";
@@ -137,12 +138,14 @@ const WalletScreen = () => {
       scrollEnabled={false}
       backgroundColor={colors.background}
     >
-      <View style={[styles.header, { backgroundColor: colors.background }]}>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" onPress={() => navigation.goBack()}>
-          <Ionicons name="arrow-back" size={24} color={colors.text} />
-        </TouchableOpacity>
-        <Text style={[styles.title, { color: colors.text }]}>Wallet</Text>
-      </View>
+      <HeaderWithBack
+        title="Wallet"
+        style={{
+          paddingHorizontal: 16,
+          paddingVertical: 12,
+          backgroundColor: colors.background,
+        }}
+      />
 
       <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.content}>
         <View style={[

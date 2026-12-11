@@ -326,10 +326,13 @@ const RequestRideScreen = () => {
     (navigation as any).navigate(ScreenRouteNames.SAFETY_CENTER_SCREEN);
   }, [navigation]);
 
-  // Handle back button press
+  // Handle back button press while preserving confirmed booking locations
   const handleBackPress = useCallback(() => {
-    Logger.log("⬅️ Back button pressed - navigating to MAIN_APP");
-    (navigation as any).navigate(ScreenRouteNames.MAIN_APP);
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+    } else {
+      (navigation as any).navigate(ScreenRouteNames.MAIN_APP);
+    }
   }, [navigation]);
 
   // Helper functions for promocode handling

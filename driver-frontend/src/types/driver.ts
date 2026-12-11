@@ -3,6 +3,7 @@ import { LanguageCode } from "../localization";
 export type KycStatus =
   | "not_submitted"
   | "pending"
+  | "in_review"
   | "under_review"
   | "approved"
   | "rejected"

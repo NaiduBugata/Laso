@@ -155,12 +155,9 @@ function App(): React.ReactNode {
       if (appState.current.match(/inactive|background/) && nextAppState === 'active') {
         Logger.log('App has come to the foreground!');
       }
-      
+
       // Update app state
       appState.current = nextAppState;
-      
-      // Trigger garbage collection
-      triggerGarbageCollection();
     });
 
     return () => {

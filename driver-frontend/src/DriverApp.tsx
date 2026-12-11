@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Pressable, Text, useColorScheme, View } from "react-native";
+import { BackHandler, Pressable, Text, useColorScheme, View } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { StatusBar } from "expo-status-bar";
 import Constants from "expo-constants";
@@ -232,14 +233,28 @@ export function DriverApp() {
   const language: LanguageCode = preferences.language;
   const unreadCount = notifications.filter((n) => !n.read).length;
 
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(timer);
-  }, []);
+  const selectedPeriodRef = useRef<BackendPeriod>(selectedPeriod);
+  const dashboardInFlightRef = useRef<Promise<void> | null>(null);
+  const didHydrateRef = useRef(false);
 
   useEffect(() => {
-    setPendingOffers((prev) => prev.filter((o) => o.expiresAt > now));
-  }, [now]);
+    selectedPeriodRef.current = selectedPeriod;
+  }, [selectedPeriod]);
+
+  useEffect(() => {
+    if (pendingOffers.length === 0) return;
+    setNow(Date.now());
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [pendingOffers.length]);
+
+  useEffect(() => {
+    if (pendingOffers.length === 0) return;
+    setPendingOffers((prev) => {
+      const next = prev.filter((o) => o.expiresAt > now);
+      return next.length === prev.length ? prev : next;
+    });
+  }, [now, pendingOffers.length]);
 
   const stopWatcher = useCallback(() => {
     watcherRef.current?.remove();
@@ -288,7 +303,7 @@ export function DriverApp() {
     [],
   );
 
-  const loadFullDashboard = useCallback(async () => {
+  const runLoadFullDashboard = useCallback(async () => {
     const meRaw = await driverApi.getMe();
     const prof = mapProfile(meRaw);
     setProfile(prof);
@@ -427,12 +442,12 @@ export function DriverApp() {
     if (dailyEarnRes.status === "fulfilled") {
       const e = mapEarnings(dailyEarnRes.value, "daily", prof.currencyCode);
       setTodayEarnings(e);
-      if (selectedPeriod === "daily") setPeriodEarnings(e);
+      if (selectedPeriodRef.current === "daily") setPeriodEarnings(e);
     }
     if (weeklyEarnRes.status === "fulfilled") {
       const w = mapEarnings(weeklyEarnRes.value, "weekly", prof.currencyCode);
       setWeeklyEarnings(w);
-      if (selectedPeriod === "weekly") setPeriodEarnings(w);
+      if (selectedPeriodRef.current === "weekly") setPeriodEarnings(w);
     }
     if (walletRes.status === "fulfilled" && walletRes.value) {
       const wRaw = walletRes.value;
@@ -475,7 +490,18 @@ export function DriverApp() {
     }
 
     await refreshOffers();
-  }, [refreshOffers, selectedPeriod]);
+  }, [refreshOffers]);
+
+  const loadFullDashboard = useCallback(() => {
+    if (dashboardInFlightRef.current) {
+      return dashboardInFlightRef.current;
+    }
+    const promise = runLoadFullDashboard().finally(() => {
+      dashboardInFlightRef.current = null;
+    });
+    dashboardInFlightRef.current = promise;
+    return promise;
+  }, [runLoadFullDashboard]);
 
   // Connect Socket.IO cleanly whenever authenticated
   useEffect(() => {
@@ -599,8 +625,10 @@ export function DriverApp() {
     return () => clearInterval(id);
   }, [sessionActive, profile?.kycStatus, profile?.onlineStatus, refreshOffers, loadFullDashboard]);
 
-  // Initial app hydration
+  // Initial app hydration (once on mount)
   useEffect(() => {
+    if (didHydrateRef.current) return;
+    didHydrateRef.current = true;
     let active = true;
     (async () => {
       try {
@@ -627,6 +655,24 @@ export function DriverApp() {
     };
   }, [loadFullDashboard, clearSessionState]);
 
+  // Android hardware back navigation across Driver screens
+  useEffect(() => {
+    if (!sessionActive) return;
+    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+      if (showRegistration) {
+        setShowRegistration(false);
+        return true;
+      }
+      if (tab !== "home") {
+        setTab("home");
+        setOpenNotificationsPage(false);
+        return true;
+      }
+      return false;
+    });
+    return () => sub.remove();
+  }, [sessionActive, showRegistration, tab]);
+
   const runAction = async (fn: () => Promise<void>, successMessage?: string) => {
     setBusy(true);
     setErrorMessage("");
@@ -641,28 +687,46 @@ export function DriverApp() {
     }
   };
 
-  const handleLogin = (payload: { phone: string; countryCode: "BT" | "IN"; password: string }) => {
-    void runAction(async () => {
-      await driverApi.loginWithPassword(payload);
-      await loadFullDashboard();
-    }, "Signed in successfully.");
-  };
-
-  const handleRegister = (payload: {
-    fullName: string;
+  const handleSendOtp = async (payload: {
     phone: string;
     countryCode: "BT" | "IN";
-    email?: string;
-    serviceRegionSlug: string;
-    password: string;
-    confirmPassword: string;
-    acceptedTerms: boolean;
+    purpose: "login" | "register";
   }) => {
-    void runAction(async () => {
-      await driverApi.registerWithPassword(payload);
+    setBusy(true);
+    setErrorMessage("");
+    setNotice("");
+    try {
+      const res = await driverApi.sendOtp(payload);
+      setNotice(
+        res?.devOtp
+          ? `Verification code sent (Dev OTP: ${res.devOtp}).`
+          : "6-digit verification code sent.",
+      );
+      return res;
+    } catch (error) {
+      setErrorMessage(extractApiError(error));
+      return null;
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleVerifyOtp = async (payload: {
+    phone: string;
+    countryCode: "BT" | "IN";
+    otp: string;
+    purpose: "login" | "register";
+    fullName?: string;
+    email?: string;
+    serviceRegionSlug?: string;
+  }) => {
+    await runAction(async () => {
+      const resp = await driverApi.verifyOtp(payload);
       await loadFullDashboard();
-      setShowRegistration(true);
-    }, "Account created! Complete your KYC & vehicle registration.");
+      if (resp?.requiresRegistration || resp?.user?.kycStatus === "not_submitted") {
+        setShowRegistration(true);
+      }
+    }, "Signed in successfully.");
   };
 
   const handleToggleOnline = async (online: boolean) => {
@@ -722,28 +786,34 @@ export function DriverApp() {
 
   if ((!fontsLoaded && !fontError) || booting) {
     return (
-      <View style={{ flex: 1, backgroundColor: lightTheme.background, alignItems: "center", justifyContent: "center" }}>
-        <Text style={{ color: lightTheme.text, fontSize: 16 }}>Loading LaSO Driver...</Text>
-      </View>
+      <SafeAreaProvider>
+        <SafeAreaView
+          edges={["top", "bottom"]}
+          style={{ flex: 1, backgroundColor: theme.background, alignItems: "center", justifyContent: "center" }}
+        >
+          <Text style={{ color: theme.text, fontSize: 16 }}>Loading LaSO Driver...</Text>
+        </SafeAreaView>
+      </SafeAreaProvider>
     );
   }
 
   const currentModalOffer = !activeRide && !activeParcel && pendingOffers.length > 0 ? pendingOffers[0] : null;
 
   return (
-    <LocalizationProvider language={language}>
-      <View style={{ flex: 1, backgroundColor: theme.background }}>
-        <StatusBar style={isDark ? "light" : "dark"} />
-        <View style={{ flex: 1 }}>
-          {!sessionActive || !profile ? (
-            <AuthScreen
-              theme={theme}
-              loading={busy}
-              error={errorMessage}
-              onLogin={handleLogin}
-              onRegister={handleRegister}
-            />
-          ) : showRegistration ? (
+    <SafeAreaProvider>
+      <LocalizationProvider language={language}>
+        <SafeAreaView edges={["top", "bottom"]} style={{ flex: 1, backgroundColor: theme.background }}>
+          <StatusBar style={isDark ? "light" : "dark"} />
+          <View style={{ flex: 1 }}>
+            {!sessionActive || !profile ? (
+              <AuthScreen
+                theme={theme}
+                loading={busy}
+                error={errorMessage}
+                onSendOtp={handleSendOtp}
+                onVerifyOtp={handleVerifyOtp}
+              />
+            ) : showRegistration ? (
             <OnboardingScreen
               theme={theme}
               profile={profile}
@@ -1074,7 +1144,8 @@ export function DriverApp() {
           onAccept={() => currentModalOffer && void handleAcceptOffer(currentModalOffer)}
           onReject={() => currentModalOffer && void handleRejectOffer(currentModalOffer)}
         />
-      </View>
-    </LocalizationProvider>
+        </SafeAreaView>
+      </LocalizationProvider>
+    </SafeAreaProvider>
   );
 }

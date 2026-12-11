@@ -164,7 +164,9 @@ export function DashboardScreen({
         {!isApproved ? (
           <ActionButton
             label={
-              profile.kycStatus === "pending" || profile.kycStatus === "under_review"
+              profile.kycStatus === "pending" ||
+              profile.kycStatus === "under_review" ||
+              profile.kycStatus === "in_review"
                 ? "View Verification Status"
                 : t("dashboard.finishApproval")
             }
@@ -238,7 +240,7 @@ export function DashboardScreen({
                 justifyContent: "center",
               }}
             >
-              <MaterialCommunityIcons name="car-clock" size={22} color={theme.navy} />
+              <MaterialCommunityIcons name="car-clock" size={22} color={theme.primary} />
             </View>
             <View style={{ flex: 1 }}>
               <Text style={{ color: theme.text, fontFamily: fontFamily.bold, fontSize: 16 }}>

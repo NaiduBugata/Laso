@@ -9,8 +9,13 @@ import {
   View,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { useNavigation, useRoute } from "@react-navigation/native";
+import { useFocusEffect, useNavigation, useRoute } from "@react-navigation/native";
 import { useSelector } from "react-redux";
+import {
+  fetchSavedPlaces,
+  SavedPlaceItem,
+  savedPlaceToMapLocation,
+} from "@/src/services/savedPlacesService";
 import { RootState } from "@/redux/store";
 import HeaderWithBack from "@/components/Header/HeaderWithBack";
 import SafeAreaWrapper from "@/components/SafeAreaWrapper";
@@ -357,7 +362,21 @@ const ParcelLogisticsScreen = () => {
   const [vehicleType, setVehicleType] = useState<ParcelVehicleType>("bike");
   const [paymentMethod, setPaymentMethod] = useState<"cash" | "wallet">("cash");
   const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const [favouritePlaces, setFavouritePlaces] = useState<SavedPlaceItem[]>([]);
+  const [favouriteTarget, setFavouriteTarget] = useState<"pickup" | "destination">("destination");
   const [parcel, setParcel] = useState<LocalParcelDelivery | null>(null);
+
+  useFocusEffect(
+    React.useCallback(() => {
+      let active = true;
+      void fetchSavedPlaces().then((items) => {
+        if (active) setFavouritePlaces(items);
+      });
+      return () => {
+        active = false;
+      };
+    }, []),
+  );
   const [step, setStep] = useState<ParcelStep>("form");
   const [secondsRemaining, setSecondsRemaining] = useState(15);
   const [locationMessage, setLocationMessage] = useState("");
@@ -548,6 +567,7 @@ const ParcelLogisticsScreen = () => {
   const openLocationPicker = (target: "pickup" | "destination") => {
     const selected = target === "pickup" ? pickup : destination;
     navigation.navigate(ScreenRouteNames.SELECT_ON_MAP, {
+      isSourceActive: target === "pickup",
       latitude: selected?.latitude,
       longitude: selected?.longitude,
       address: selected?.address,
@@ -863,6 +883,54 @@ const ParcelLogisticsScreen = () => {
         <Ionicons name="locate-outline" size={19} color={colors.primary} />
         <ThemedText style={[styles.linkText, { color: colors.primary }]}>Use current location for pickup</ThemedText>
       </TouchableOpacity>
+      {favouritePlaces.length > 0 && (
+        <View style={{ marginBottom: ResponsiveSpacing.small }}>
+          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 6 }}>
+            <ThemedText style={[styles.helperText, { color: colors.secondary_gray, fontWeight: "600" }]}>
+              Apply favourite place to:
+            </ThemedText>
+            <View style={{ flexDirection: "row", gap: 6 }}>
+              {(["pickup", "destination"] as const).map((tgt) => (
+                <TouchableOpacity
+                  key={tgt}
+                  onPress={() => setFavouriteTarget(tgt)}
+                  style={[
+                    styles.chip,
+                    {
+                      marginRight: 0,
+                      marginBottom: 0,
+                      paddingVertical: 4,
+                      paddingHorizontal: 10,
+                      borderColor: favouriteTarget === tgt ? colors.primary : colors.border,
+                      backgroundColor: favouriteTarget === tgt ? colors.primaryLight : colors.surfaceSecondary,
+                    },
+                  ]}
+                >
+                  <ThemedText style={{ fontSize: 12, fontWeight: "600", color: favouriteTarget === tgt ? colors.primary : colors.text }}>
+                    {tgt === "pickup" ? "Pickup" : "Destination"}
+                  </ThemedText>
+                </TouchableOpacity>
+              ))}
+            </View>
+          </View>
+          <View style={styles.chipRow}>
+            {favouritePlaces.map((place) => (
+              <TouchableOpacity
+                key={place.id}
+                onPress={() => {
+                  const loc = savedPlaceToMapLocation(place);
+                  if (favouriteTarget === "pickup") setPickup(loc);
+                  else setDestination(loc);
+                  setLocationMessage("");
+                }}
+                style={[styles.chip, { borderColor: colors.border, backgroundColor: colors.surfaceSecondary }]}
+              >
+                <ThemedText style={[styles.chipText, { color: colors.text }]}>{place.customName}</ThemedText>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </View>
+      )}
       {!!locationMessage && (
         <ThemedText style={[styles.helperText, { color: colors.secondary_gray }]}>
           Current location is unavailable. You can still search or pin a location on the map.
@@ -1563,7 +1631,7 @@ const styles = StyleSheet.create({
   sectionTitle: { fontSize: ResponsiveFontSizes.medium, fontWeight: "600", marginTop: ResponsiveSpacing.large, marginBottom: ResponsiveSpacing.small },
   input: { borderWidth: 1, borderRadius: normalizeWidth(10), minHeight: normalizeWidth(48), paddingHorizontal: ResponsiveSpacing.medium, marginBottom: ResponsiveSpacing.small, fontSize: ResponsiveFontSizes.medium },
   multiline: { minHeight: normalizeWidth(90), textAlignVertical: "top", paddingTop: ResponsiveSpacing.medium },
-  locationRow: { minHeight: normalizeWidth(70), borderWidth: 1, borderRadius: normalizeWidth(12), flexDirection: "row", alignItems: "center", paddingHorizontal: ResponsiveSpacing.medium, marginBottom: ResponsiveSpacing.small },
+  locationRow: { width: "100%", minHeight: normalizeWidth(70), borderWidth: 1, borderRadius: normalizeWidth(12), flexDirection: "row", alignItems: "center", paddingHorizontal: ResponsiveSpacing.medium, marginBottom: ResponsiveSpacing.small },
   locationCopy: { flex: 1, marginHorizontal: ResponsiveSpacing.small },
   locationLabel: { fontSize: ResponsiveFontSizes.small },
   locationAddress: { fontSize: ResponsiveFontSizes.small, fontWeight: "600", marginTop: 4 },

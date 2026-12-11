@@ -30,7 +30,8 @@ import {
   BottomSheetModalProvider,
 } from "@gorhom/bottom-sheet";
 import mmkvStorage from "../../config/storage/mmkvStorage";
-import { useNavigation, useRoute } from "@react-navigation/native";
+import { useFocusEffect, useNavigation, useRoute } from "@react-navigation/native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { debounce } from "lodash";
 import React, { useCallback, useEffect, useRef, useState, useMemo } from "react";
 import {
@@ -46,6 +47,7 @@ import {
   StyleSheet,
   TextInput as NativeTextInput,
   TouchableOpacity,
+  View,
 } from "react-native";
 import { TextInput } from "react-native-paper";
 import { useDispatch, useSelector } from "react-redux";
@@ -60,12 +62,16 @@ import {
   isValidCoordinate,
   MapLocation,
 } from "@/src/services/maps/mapTypes";
+import {
+  fetchSavedPlaces,
+  SavedPlaceItem,
+  savedPlaceToMapLocation,
+} from "@/src/services/savedPlacesService";
 import { DEFAULT_BHUTAN_LOCATIONS } from "@/src/services/maps/defaultBhutanLocations";
 import type { AddressItem } from "@/redux/slice/types";
 import { useAppTheme } from "@/hooks/useAppTheme";
 
 type LocationSearchStatus = "idle" | "loading" | "results" | "empty" | "error";
-type SavedPlaceName = "home" | "work";
 type LocationSuggestion = AddressItem & {
   city?: string;
   state?: string;
@@ -77,7 +83,19 @@ type LocationSuggestion = AddressItem & {
   aliases?: string[];
 };
 
-const SAVED_PLACES_KEY = "saved_ride_places";
+const iconForSavedPlace = (
+  place: Pick<SavedPlaceItem, "label" | "customName">,
+): "home-outline" | "briefcase-outline" | "school-outline" | "star-outline" => {
+  const normalized = place.customName.trim().toLowerCase();
+  if (place.label === "home" || normalized === "home") return "home-outline";
+  if (place.label === "work" || normalized === "office" || normalized === "work") {
+    return "briefcase-outline";
+  }
+  if (normalized.includes("college") || normalized.includes("school")) {
+    return "school-outline";
+  }
+  return "star-outline";
+};
 const isMapLocationSource = (value: unknown): value is MapLocation["source"] =>
   value === "gps" ||
   value === "search" ||
@@ -195,31 +213,34 @@ function RideSearchScreen() {
   // State for address suggestions
   const [suggestions, setSuggestions] = useState<LocationSuggestion[]>([]);
   const [searchStatus, setSearchStatus] = useState<LocationSearchStatus>("idle");
-  const [savedPlaces, setSavedPlaces] = useState<
-    Partial<Record<SavedPlaceName, MapLocation>>
-  >({});
+  const [favouritePlaces, setFavouritePlaces] = useState<SavedPlaceItem[]>([]);
   const [isCurrentLocationLoading, setIsCurrentLocationLoading] = useState(false);
-  const [isSourceActive, setIsSourceActive] = useState<boolean>(false);
+  const [isSourceActive, setIsSourceActive] = useState<boolean>(Boolean(params?.isSourceActive));
   const suggestionSequence = useRef(0);
   const [isOverlayVisible, setOverlayVisible] = useState(false);
   const [selectedOption, setSelectedOption] = useState<"Self" | "Contact">(
     "Self"
   );
   const { translations, locale } = useLocalization();
+  const insets = useSafeAreaInsets();
   // Bottom sheet ref
   const bottomSheetModalRef = useRef<BottomSheetModal>(null);
-  const searchInputRef = useRef<
+  const sourceInputRef = useRef<
     NativeTextInput & React.ElementRef<typeof TextInput>
   >(null);
-  const [hasNavigated, setHasNavigated] = useState(false);
+  const destinationInputRef = useRef<
+    NativeTextInput & React.ElementRef<typeof TextInput>
+  >(null);
   const activeAddress = isSourceActive ? sourceAddress : destinationAddress;
 
   useEffect(() => {
     if (!params?.focusSearch) return;
-    if (typeof params.isSourceActive === "boolean") {
-      setIsSourceActive(params.isSourceActive);
-    }
-    requestAnimationFrame(() => searchInputRef.current?.focus());
+    const focusSource = typeof params.isSourceActive === "boolean" ? params.isSourceActive : false;
+    setIsSourceActive(focusSource);
+    requestAnimationFrame(() => {
+      if (focusSource) sourceInputRef.current?.focus();
+      else destinationInputRef.current?.focus();
+    });
     navigation.setParams({ focusSearch: false });
   }, [navigation, params?.focusSearch, params?.isSourceActive]);
 
@@ -264,7 +285,7 @@ function RideSearchScreen() {
   }, [currentLocation, sourceLocationSelectionType, dispatch]);
 
   useEffect(() => {
-    const loadSavedAddresses = async () => {
+    const loadRecentDestinations = async () => {
       try {
         const saved = await mmkvStorage.getItem("recent_destinations");
         if (saved) {
@@ -279,58 +300,52 @@ function RideSearchScreen() {
             Logger.warn("Stored recent destinations have an invalid format.");
           }
         }
-
-        const savedPlacesValue = await mmkvStorage.getItem(SAVED_PLACES_KEY);
-        if (savedPlacesValue) {
-          const parsed: unknown = JSON.parse(savedPlacesValue);
-          if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
-            const validPlaces: Partial<Record<SavedPlaceName, MapLocation>> = {};
-            for (const placeName of ["home", "work"] as const) {
-              const place = (parsed as Record<string, unknown>)[placeName];
-              if (!place || typeof place !== "object") continue;
-              const candidate = place as Record<string, unknown>;
-              const latitude = candidate.latitude;
-              const longitude = candidate.longitude;
-              const address = candidate.address;
-              if (
-                typeof latitude !== "number" ||
-                typeof longitude !== "number" ||
-                typeof address !== "string" ||
-                !isValidCoordinate({ latitude, longitude })
-              ) continue;
-              validPlaces[placeName] = {
-                latitude,
-                longitude,
-                address,
-                name: typeof candidate.name === "string" ? candidate.name : undefined,
-                city: typeof candidate.city === "string" ? candidate.city : undefined,
-                source: "saved",
-              };
-            }
-            setSavedPlaces(validPlaces);
-          } else {
-            Logger.warn("Stored saved places have an invalid format.");
-          }
-        }
       } catch (error) {
-        Logger.error("Unable to load saved ride locations.", error);
+        Logger.error("Unable to load saved recent destinations.", error);
       }
     };
 
-    loadSavedAddresses();
+    void loadRecentDestinations();
   }, [dispatch]);
 
-  const onBackPress = () => {
-    dispatch(setSourceLocationSelectionType({ type: null }));
-    dispatch(setPickupLocation({ pickupLocation: null }));
-    dispatch(setDropLocation({ dropLocation: null }));
-    dispatch(setDestinationLocationSelectionType({ type: null }));
-    // Reset city data when navigating back
-    dispatch(setPickupCity({ pickupCity: "" }));
-    dispatch(setDropCity({ dropCity: "" }));
-    navigation.navigate(ScreenRouteNames.MAIN_APP);
-    return true; // Prevent default behavior
-  };
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      void fetchSavedPlaces().then((items) => {
+        if (active) setFavouritePlaces(items);
+      });
+      return () => {
+        active = false;
+      };
+    }, []),
+  );
+
+  // Sync confirmed Redux pickup/drop when opening or returning to Search
+  useEffect(() => {
+    if (pickupLocation && isValidCoordinate(pickupLocation)) {
+      const addr = (pickupLocation as { address?: string }).address;
+      if (addr) setSourceAddress(addr);
+      setSourceLatitude(pickupLocation.latitude);
+      setSourceLongitude(pickupLocation.longitude);
+    }
+    if (dropLocation && isValidCoordinate(dropLocation)) {
+      const addr = (dropLocation as { address?: string }).address;
+      if (addr) setDestinationAddress(addr);
+      setDestinationLatitude(dropLocation.latitude);
+      setDestinationLongitude(dropLocation.longitude);
+    }
+  }, [pickupLocation, dropLocation]);
+
+  const onBackPress = useCallback(() => {
+    Keyboard.dismiss();
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+    } else {
+      navigation.navigate(ScreenRouteNames.MAIN_APP);
+    }
+    return true;
+  }, [navigation]);
+
   useEffect(() => {
     const backHandler = BackHandler.addEventListener(
       "hardwareBackPress",
@@ -339,7 +354,7 @@ function RideSearchScreen() {
     return () => {
       backHandler.remove();
     };
-  }, [dispatch, navigation]);
+  }, [onBackPress]);
 
   useEffect(() => {
     // Source location logic
@@ -377,37 +392,8 @@ function RideSearchScreen() {
     sourceLocationSelectionType,
     destinationLocationSelectionType,
   ]);
-  // Separate effect to trigger navigation when all location fields are available
-  useEffect(() => {
-    if (hasNavigated) return; // Prevent duplicate navigation
-
-    if (
-      sourceAddress &&
-      isValidCoordinate({ latitude: sourceLatitude, longitude: sourceLongitude }) &&
-      destinationAddress &&
-      isValidCoordinate({ latitude: destinationLatitude, longitude: destinationLongitude })
-    ) {
-      setHasNavigated(true);
-      void handleRider(
-        sourceLatitude,
-        sourceLongitude,
-        sourceAddress,
-        destinationLatitude,
-        destinationLongitude,
-        destinationAddress
-      );
-    }
-  }, [
-    sourceAddress,
-    sourceLatitude,
-    sourceLongitude,
-    destinationAddress,
-    destinationLatitude,
-    destinationLongitude,
-    hasNavigated,
-  ]);
-  const handleBackNavigation = async () => {
-    await onBackPress();
+  const handleBackNavigation = () => {
+    onBackPress();
   };
 
   const handleSwapAddresses = () => {
@@ -513,7 +499,7 @@ function RideSearchScreen() {
 
   const handleInputChange = useCallback((text: string, isSource: boolean) => {
     suggestionSequence.current += 1;
-    setHasNavigated(false);
+    setIsSourceActive(isSource);
     if (isSource) {
       setCursorPosition({
         start: text?.length,
@@ -555,13 +541,13 @@ function RideSearchScreen() {
     fetchAddressSuggestions,
     sourceAddress,
   ]);
-  // Clears the respective input field
+  // Clears the respective input field independently
   const handleClearInput = useCallback((isSource: boolean) => {
     suggestionSequence.current += 1;
     debouncedFetchSuggestions.cancel();
     setSuggestions([]);
     setSearchStatus("idle");
-    setHasNavigated(false);
+    setIsSourceActive(isSource);
     if (isSource) {
       setSourceAddress("");
       setSourceLatitude(undefined);
@@ -569,16 +555,13 @@ function RideSearchScreen() {
       dispatch(setCurrentLocation({ currentLocation: null }));
       dispatch(setSourceLocationSelectionType({ type: null }));
       dispatch(setPickupLocation({ pickupLocation: null }));
-      // Clear pickup city when clearing source input
       dispatch(setPickupCity({ pickupCity: "" }));
     } else {
       setDestinationAddress("");
-      // dispatch(setUserAddress({ destinationAddress: "" }));
       setDestinationLatitude(undefined);
       setDestinationLongitude(undefined);
       dispatch(setDestinationLocationSelectionType({ type: null }));
       dispatch(setDropLocation({ dropLocation: null }));
-      // Clear drop city when clearing destination input
       dispatch(setDropCity({ dropCity: "" }));
     }
   }, [debouncedFetchSuggestions, dispatch]);
@@ -649,36 +632,34 @@ function RideSearchScreen() {
     }
   };
 
-  const handleSavePlace = async (placeName: SavedPlaceName) => {
-    const address = isSourceActive ? sourceAddress : destinationAddress;
-    const coordinate = {
-      latitude: isSourceActive ? sourceLatitude : destinationLatitude,
-      longitude: isSourceActive ? sourceLongitude : destinationLongitude,
-    };
-    if (!address.trim() || !isValidCoordinate(coordinate)) {
-      Alert.alert(
-        translations.chooseLocationFirst,
-        translations.chooseLocationBeforeSaving
-      );
-      return;
-    }
-
-    const location: MapLocation = {
-      ...coordinate,
-      address,
-      name: address.split(",")[0],
-      city: isSourceActive ? pickupCity || undefined : dropCity || undefined,
-      source: "saved",
-    };
-    const nextSavedPlaces = { ...savedPlaces, [placeName]: location };
-    try {
-      await mmkvStorage.setItem(SAVED_PLACES_KEY, JSON.stringify(nextSavedPlaces));
-      setSavedPlaces(nextSavedPlaces);
-    } catch (error) {
-      Logger.error(`Unable to save the ${placeName} address locally.`, error);
-      Alert.alert(translations.unableToSaveAddress, translations.pleaseTryAgainLater);
-    }
-  };
+  const handleSelectFavouritePlace = useCallback(
+    (place: SavedPlaceItem) => {
+      Keyboard.dismiss();
+      suggestionSequence.current += 1;
+      debouncedFetchSuggestions.cancel();
+      setSuggestions([]);
+      setSearchStatus("idle");
+      const loc = savedPlaceToMapLocation(place);
+      if (isSourceActive) {
+        setSourceAddress(loc.address);
+        setSourceLatitude(loc.latitude);
+        setSourceLongitude(loc.longitude);
+        dispatch(setPickupLocation({ pickupLocation: loc }));
+        dispatch(setSourceLocationSelectionType({ type: LOCATION_INPUT_TYPES.MAP }));
+        if (!destinationAddress) {
+          setIsSourceActive(false);
+          requestAnimationFrame(() => destinationInputRef.current?.focus());
+        }
+      } else {
+        setDestinationAddress(loc.address);
+        setDestinationLatitude(loc.latitude);
+        setDestinationLongitude(loc.longitude);
+        dispatch(setDropLocation({ dropLocation: loc }));
+        dispatch(setDestinationLocationSelectionType({ type: LOCATION_INPUT_TYPES.MAP }));
+      }
+    },
+    [debouncedFetchSuggestions, destinationAddress, dispatch, isSourceActive],
+  );
 
   const renderLocationSuggestion = (
     suggestion: LocationSuggestion | AddressItem,
@@ -761,85 +742,57 @@ function RideSearchScreen() {
     </TouchableOpacity>
   );
 
-  const renderSavedPlace = (placeName: SavedPlaceName) => {
-    const savedLocation = savedPlaces[placeName];
-    const title = placeName === "home"
-      ? translations.home
-      : translations.work;
-    return (
-      <ThemedView
-        key={placeName}
+  const renderFavouritePlace = (place: SavedPlaceItem) => (
+    <TouchableOpacity
+      key={place.id}
+      style={[
+        styles.savedPlaceRow,
+        {
+          backgroundColor: colors.tokens.background.surface,
+          borderColor: colors.tokens.border.subtle,
+        },
+      ]}
+      onPress={() => handleSelectFavouritePlace(place)}
+      accessibilityRole="button"
+      accessibilityLabel={`Select ${place.customName} for ${isSourceActive ? "pickup" : "destination"}`}
+    >
+      <View
         style={[
-          styles.savedPlaceRow,
-          { backgroundColor: colors.tokens.background.surface },
+          styles.suggestionIconContainer,
+          { backgroundColor: colors.tokens.background.subtle },
         ]}
       >
-        <TouchableOpacity
-          style={styles.savedPlaceContent}
-          onPress={() => {
-            if (savedLocation) {
-              handleSuggestionClick(toLocationSuggestion(savedLocation));
-            } else {
-              void handleSavePlace(placeName);
-            }
-          }}
-          accessibilityRole="button"
-          accessibilityLabel={savedLocation ? `Select saved ${title}` : `Save current location as ${title}`}
+        <Ionicons
+          name={iconForSavedPlace(place)}
+          size={20}
+          color={colors.tokens.action.primary}
+        />
+      </View>
+      <View style={styles.suggestionTextContainer}>
+        <ThemedText style={[styles.suggestionTitle, { color: colors.tokens.text.primary }]}>
+          {place.customName}
+        </ThemedText>
+        <ThemedText
+          style={[styles.suggestionAddress, { color: colors.tokens.text.secondary }]}
+          numberOfLines={1}
         >
-          <ThemedView
-            style={[
-              styles.suggestionIconContainer,
-              { backgroundColor: colors.tokens.background.subtle },
-            ]}
-          >
-            <Ionicons
-              name={placeName === "home" ? "home-outline" : "briefcase-outline"}
-              size={20}
-              color={colors.tokens.action.primary}
-            />
-          </ThemedView>
-          <ThemedView style={styles.suggestionTextContainer}>
-            <ThemedText style={[styles.suggestionTitle, { color: colors.tokens.text.primary }]}>
-              {title}
-            </ThemedText>
-            <ThemedText
-              style={[styles.suggestionAddress, { color: colors.tokens.text.secondary }]}
-              numberOfLines={1}
-            >
-              {savedLocation?.address || translations.saveLocationAsHomeOrWork}
-            </ThemedText>
-          </ThemedView>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={styles.savedPlaceAction}
-          onPress={() => void handleSavePlace(placeName)}
-          accessibilityRole="button"
-          accessibilityLabel={`${savedLocation ? "Update" : "Save"} ${title} address`}
-        >
-          <ThemedText style={[
-            styles.savedPlaceActionText,
-            { color: colors.tokens.action.primary },
-          ]}>
-            {savedLocation ? translations.update : translations.save}
-          </ThemedText>
-        </TouchableOpacity>
-      </ThemedView>
-    );
-  };
+          {place.addressText}
+        </ThemedText>
+      </View>
+      <ThemedText style={[styles.savedPlaceActionText, { color: colors.tokens.action.primary }]}>
+        {isSourceActive ? "Pickup" : "Drop"}
+      </ThemedText>
+    </TouchableOpacity>
+  );
 
   const normalizedActiveQuery = activeAddress.trim().toLocaleLowerCase(locale);
-  const visibleSavedPlaces = (["home", "work"] as const).filter((placeName) => {
-    const savedLocation = savedPlaces[placeName];
-    return (
+  const visibleSavedPlaces = favouritePlaces.filter(
+    (place) =>
       !normalizedActiveQuery ||
-      Boolean(
-        savedLocation &&
-          `${placeName} ${savedLocation.address}`
-              .toLocaleLowerCase(locale)
-            .includes(normalizedActiveQuery)
-      )
-    );
-  });
+      `${place.customName} ${place.addressText}`
+        .toLocaleLowerCase(locale)
+        .includes(normalizedActiveQuery),
+  );
   const visibleRecentDestinations = recentList.filter(
     (item) =>
       !normalizedActiveQuery ||
@@ -1021,7 +974,6 @@ function RideSearchScreen() {
     }
 
     try {
-      setHasNavigated(true);
       void handleRider(
         sourceLatitude,
         sourceLongitude,
@@ -1062,20 +1014,35 @@ function RideSearchScreen() {
           keyboardVerticalOffset={Platform.OS === "ios" ? 90 : 0}
         >
           {/* Modern Header */}
-          <ThemedView style={styles.headerContainer}>
-            <ThemedView style={styles.header}>
+          <ThemedView
+            style={[
+              styles.headerContainer,
+              {
+                backgroundColor: colors.tokens.background.surface,
+                paddingTop: Math.max(insets.top + 4, Platform.OS === "ios" ? 45 : 16),
+              },
+            ]}
+          >
+            <ThemedView style={[styles.header, { backgroundColor: colors.tokens.background.surface }]}>
               <TouchableOpacity
-                onPress={onBackPress}
+                onPress={handleBackNavigation}
                 style={[
                   styles.backButton,
-                  { backgroundColor: colors.tokens.background.surface },
+                  {
+                    backgroundColor: colors.tokens.background.surface,
+                    borderColor: colors.tokens.border.subtle,
+                  },
                 ]}
                 accessibilityLabel={translations.back}
+                accessibilityRole="button"
               >
                 <Ionicons name="arrow-back" size={24} color={colors.tokens.text.primary} />
               </TouchableOpacity>
-              <ThemedText style={styles.headerTitle} fontWeight="semibold">
-                {isSourceActive ? translations.pickup : translations.drop}
+              <ThemedText
+                style={[styles.headerTitle, { color: colors.tokens.text.primary }]}
+                fontWeight="semibold"
+              >
+                Plan your ride
               </ThemedText>
               <Pressable
                 style={styles.rideContainer}
@@ -1099,121 +1066,143 @@ function RideSearchScreen() {
               </Pressable>
             </ThemedView>
 
-            {/* Modern Input Card */}
-            <ThemedView style={styles.inputCard}>
-              <ThemedView style={styles.rideSelectionContainer}>
-                <ThemedView style={styles.inputColumn}>
-                  <ThemedView style={styles.locationTargetSelector}>
-                    {([true, false] as const).map((isSource) => (
-                      <TouchableOpacity
-                        key={isSource ? "pickup" : "drop"}
-                        style={[
-                          styles.locationTarget,
-                          isSource === isSourceActive && {
-                            backgroundColor: colors.tokens.selection.background,
-                          },
-                        ]}
-                        onPress={() => {
-                          if (isSource === isSourceActive) return;
-                          suggestionSequence.current += 1;
-                          debouncedFetchSuggestions.cancel();
-                          setIsSourceActive(isSource);
+            {/* Two Vertically Aligned, Equal-Width Source & Destination Fields */}
+            <View
+              style={[
+                styles.inputCard,
+                {
+                  backgroundColor: colors.tokens.background.surface,
+                  borderColor: colors.tokens.border.subtle,
+                },
+              ]}
+            >
+              <View style={styles.verticalFieldsRow}>
+                <View style={styles.verticalFieldsColumn}>
+                  <View style={styles.fieldLine}>
+                    <Ionicons
+                      name="radio-button-on"
+                      size={18}
+                      color={colors.tokens.map.pickup}
+                      style={styles.fieldLeadIcon}
+                    />
+                    <TextInput
+                      ref={sourceInputRef}
+                      mode="outlined"
+                      placeholder={translations.sourceAddress || "Pickup location"}
+                      style={[
+                        styles.modernInput,
+                        {
+                          backgroundColor: colors.tokens.background.surface,
+                          color: colors.tokens.text.primary,
+                        },
+                      ]}
+                      textColor={colors.tokens.text.primary}
+                      placeholderTextColor={colors.tokens.text.secondary}
+                      value={sourceAddress}
+                      outlineColor={
+                        isSourceActive ? colors.tokens.action.primary : colors.tokens.border.control
+                      }
+                      activeOutlineColor={colors.tokens.action.primary}
+                      onChangeText={(text) => handleInputChange(text, true)}
+                      onFocus={() => {
+                        setIsSourceActive(true);
+                        suggestionSequence.current += 1;
+                        debouncedFetchSuggestions.cancel();
+                        if (sourceAddress.trim().length >= 3) {
+                          setSearchStatus("loading");
+                          debouncedFetchSuggestions(sourceAddress);
+                        } else {
                           setSuggestions([]);
-                          const nextAddress = isSource
-                            ? sourceAddress
-                            : destinationAddress;
-                          if (nextAddress.trim().length >= 3) {
-                            setSearchStatus("loading");
-                            debouncedFetchSuggestions(nextAddress);
-                          } else {
-                            setSearchStatus("idle");
-                          }
-                        }}
-                        accessibilityRole="button"
-                        accessibilityState={{ selected: isSource === isSourceActive }}
-                      >
-                        <ThemedText
-                          style={[
-                            styles.locationTargetText,
-                            {
-                              color: isSource === isSourceActive
-                                ? colors.tokens.action.primary
-                                : colors.tokens.text.secondary,
-                            },
-                          ]}
-                        >
-                          {isSource ? translations.pickup : translations.drop}
-                        </ThemedText>
-                      </TouchableOpacity>
-                    ))}
-                    <TouchableOpacity
-                      style={styles.swapLocationsButton}
-                      onPress={handleSwapAddresses}
-                      accessibilityRole="button"
-                      accessibilityLabel={translations.swapLocations}
-                    >
-                      <Ionicons
-                        name="swap-vertical"
-                        size={20}
-                        color={colors.tokens.action.primary}
-                      />
-                    </TouchableOpacity>
-                  </ThemedView>
-                  <TextInput
-                    ref={searchInputRef}
-                    mode="outlined"
-                    placeholder={
-                      isSourceActive
-                        ? translations.sourceAddress
-                        : translations.destinationAddress
-                    }
-                    style={[
-                      styles.modernInput,
-                      {
-                        backgroundColor: colors.tokens.background.surface,
-                        color: colors.tokens.text.primary,
-                      },
-                    ]}
-                    placeholderTextColor={colors.tokens.text.secondary}
-                    value={activeAddress}
-                    outlineColor={colors.tokens.border.control}
-                    onChangeText={(text) => handleInputChange(text, isSourceActive)}
-                    autoFocus
-                    activeOutlineColor={colors.tokens.action.primary}
-                    allowFontScaling={false}
-                    onFocus={() => {
-                      suggestionSequence.current += 1;
-                      debouncedFetchSuggestions.cancel();
-                      if (activeAddress.trim().length >= 3) {
-                        setSearchStatus("loading");
-                        debouncedFetchSuggestions(activeAddress);
-                      } else {
-                        setSuggestions([]);
-                        setSearchStatus("idle");
+                          setSearchStatus("idle");
+                        }
+                      }}
+                      onEndEditing={() => setCursorPosition({ start: 0, end: 0 })}
+                      selection={cursorPosition}
+                      onSubmitEditing={() => submitAddressSearch(true)}
+                      right={
+                        sourceAddress.length > 0 ? (
+                          <TextInput.Icon
+                            onPress={() => handleClearInput(true)}
+                            icon="close-circle"
+                            size={20}
+                          />
+                        ) : undefined
                       }
-                    }}
-                    onEndEditing={() => {
-                      if (isSourceActive) {
-                        setCursorPosition({ start: 0, end: 0 });
-                      } else {
-                        setCursorPosition2({ start: 0, end: 0 });
+                    />
+                  </View>
+
+                  <View style={styles.fieldLine}>
+                    <Ionicons
+                      name="location"
+                      size={18}
+                      color={colors.tokens.map.destination}
+                      style={styles.fieldLeadIcon}
+                    />
+                    <TextInput
+                      ref={destinationInputRef}
+                      mode="outlined"
+                      placeholder={translations.destinationAddress || "Destination location"}
+                      style={[
+                        styles.modernInput,
+                        {
+                          backgroundColor: colors.tokens.background.surface,
+                          color: colors.tokens.text.primary,
+                        },
+                      ]}
+                      textColor={colors.tokens.text.primary}
+                      placeholderTextColor={colors.tokens.text.secondary}
+                      value={destinationAddress}
+                      outlineColor={
+                        !isSourceActive ? colors.tokens.action.primary : colors.tokens.border.control
                       }
-                    }}
-                    selection={isSourceActive ? cursorPosition : cursorPosition2}
-                    onSubmitEditing={() => submitAddressSearch(isSourceActive)}
-                    right={
-                      activeAddress.length > 0 ? (
-                        <TextInput.Icon
-                          onPress={() => handleClearInput(isSourceActive)}
-                          icon="close-circle"
-                          size={20}
-                        />
-                      ) : undefined
-                    }
+                      activeOutlineColor={colors.tokens.action.primary}
+                      onChangeText={(text) => handleInputChange(text, false)}
+                      autoFocus={!params?.isSourceActive}
+                      onFocus={() => {
+                        setIsSourceActive(false);
+                        suggestionSequence.current += 1;
+                        debouncedFetchSuggestions.cancel();
+                        if (destinationAddress.trim().length >= 3) {
+                          setSearchStatus("loading");
+                          debouncedFetchSuggestions(destinationAddress);
+                        } else {
+                          setSuggestions([]);
+                          setSearchStatus("idle");
+                        }
+                      }}
+                      onEndEditing={() => setCursorPosition2({ start: 0, end: 0 })}
+                      selection={cursorPosition2}
+                      onSubmitEditing={() => submitAddressSearch(false)}
+                      right={
+                        destinationAddress.length > 0 ? (
+                          <TextInput.Icon
+                            onPress={() => handleClearInput(false)}
+                            icon="close-circle"
+                            size={20}
+                          />
+                        ) : undefined
+                      }
+                    />
+                  </View>
+                </View>
+
+                <TouchableOpacity
+                  style={[
+                    styles.swapLocationsButton,
+                    { backgroundColor: colors.tokens.background.subtle },
+                  ]}
+                  onPress={handleSwapAddresses}
+                  accessibilityRole="button"
+                  accessibilityLabel={translations.swapLocations}
+                >
+                  <Ionicons
+                    name="swap-vertical"
+                    size={20}
+                    color={colors.tokens.action.primary}
                   />
-                </ThemedView>
-              </ThemedView>
-            </ThemedView>
+                </TouchableOpacity>
+              </View>
+            </View>
           </ThemedView>
 
           {/* Content Area */}
@@ -1295,15 +1284,42 @@ function RideSearchScreen() {
                   </ThemedView>
                 </TouchableOpacity>
 
+                <View style={styles.sectionHeaderRow}>
+                  <ThemedText style={[
+                    styles.sectionTitle,
+                    { color: colors.tokens.text.primary, marginBottom: 0 },
+                  ]}>
+                    Favourite Places ({isSourceActive ? "Pickup" : "Destination"})
+                  </ThemedText>
+                  <TouchableOpacity
+                    onPress={() => navigation.navigate(ScreenRouteNames.SETTINGS_SCREEN)}
+                    accessibilityRole="button"
+                    accessibilityLabel="Manage favourite places in Settings"
+                  >
+                    <ThemedText style={{ color: colors.tokens.action.primary, fontSize: 13, fontWeight: "600" }}>
+                      Manage
+                    </ThemedText>
+                  </TouchableOpacity>
+                </View>
                 {visibleSavedPlaces.length > 0 ? (
-                  <>
-                    <ThemedText style={[
-                      styles.sectionTitle,
-                      { color: colors.tokens.text.primary },
-                    ]}>{translations.savedPlaces}</ThemedText>
-                    {visibleSavedPlaces.map(renderSavedPlace)}
-                  </>
-                ) : null}
+                  visibleSavedPlaces.map(renderFavouritePlace)
+                ) : (
+                  <TouchableOpacity
+                    style={[
+                      styles.savedPlaceRow,
+                      {
+                        backgroundColor: colors.tokens.background.surface,
+                        borderColor: colors.tokens.border.subtle,
+                      },
+                    ]}
+                    onPress={() => navigation.navigate(ScreenRouteNames.SETTINGS_SCREEN)}
+                  >
+                    <ThemedText style={[styles.suggestionAddress, { color: colors.tokens.text.secondary, flex: 1 }]}>
+                      Save Home, Office, or College in Settings for one-tap selection.
+                    </ThemedText>
+                    <Ionicons name="chevron-forward" size={18} color={colors.tokens.text.secondary} />
+                  </TouchableOpacity>
+                )}
 
                 {visibleRecentDestinations.length > 0 ? (
                   <>
@@ -1526,7 +1542,11 @@ function RideSearchScreen() {
                         destinationAddress
                       );
                     } else {
-                      requestAnimationFrame(() => searchInputRef.current?.focus());
+                      requestAnimationFrame(() =>
+                        isSourceActive
+                          ? sourceInputRef.current?.focus()
+                          : destinationInputRef.current?.focus(),
+                      );
                     }
                   }}
                 >
@@ -1565,17 +1585,16 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   backButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: Colors.light.gray,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    borderWidth: 1,
     justifyContent: "center",
     alignItems: "center",
   },
   headerTitle: {
     fontSize: 16,
     fontWeight: "600",
-    color: Colors.light.text,
     flex: 1,
     textAlign: "center",
     marginHorizontal: 16,
@@ -1601,57 +1620,49 @@ const styles = StyleSheet.create({
   },
   inputCard: {
     marginHorizontal: 16,
-    marginTop: 8,
-    marginBottom: 16,
-    backgroundColor: Colors.light.white,
+    marginTop: 6,
+    marginBottom: 14,
     borderRadius: 16,
+    borderWidth: 1,
     padding: 12,
-    shadowColor: Colors.light.primary,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 6,
-    elevation: 3,
   },
-  rideSelectionContainer: {
-    width: "100%",
-  },
-  inputColumn: {
-    width: "100%",
-  },
-  locationTargetSelector: {
+  verticalFieldsRow: {
     flexDirection: "row",
-    alignSelf: "stretch",
-    justifyContent: "space-between",
-    padding: 3,
-    borderRadius: 12,
-    backgroundColor: Colors.light.tokens.background.subtle,
-    marginBottom: 10,
-  },
-  locationTarget: {
-    minWidth: 78,
     alignItems: "center",
-    justifyContent: "center",
-    borderRadius: 9,
-    paddingHorizontal: 12,
-    paddingVertical: 7,
+    gap: 8,
   },
-  locationTargetText: {
-    fontSize: 13,
-    fontWeight: "600",
+  verticalFieldsColumn: {
+    flex: 1,
+    gap: 8,
+  },
+  fieldLine: {
+    flexDirection: "row",
+    alignItems: "center",
+    width: "100%",
+  },
+  fieldLeadIcon: {
+    marginRight: 8,
   },
   swapLocationsButton: {
-    width: 40,
-    minHeight: 34,
+    width: 38,
+    height: 76,
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: 9,
+    borderRadius: 10,
   },
   modernInput: {
-    backgroundColor: Colors.light.gray,
-    borderRadius: 14,
-    fontSize: 16,
-    minHeight: 52,
-    paddingVertical: 8,
+    flex: 1,
+    borderRadius: 12,
+    fontSize: 15,
+    minHeight: 48,
+  },
+  sectionHeaderRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginTop: 12,
+    marginBottom: 8,
+    paddingHorizontal: 4,
   },
   contentContainer: {
     flex: 1,
@@ -1685,7 +1696,7 @@ const styles = StyleSheet.create({
   },
   suggestionsContainer: {
     flex: 1,
-    paddingBottom: 80,
+    paddingBottom: 8,
   },
   suggestionsScroll: {
     flex: 1,
@@ -1755,12 +1766,12 @@ const styles = StyleSheet.create({
   savedPlaceRow: {
     flexDirection: "row",
     alignItems: "center",
-    borderRadius: 10,
-    marginBottom: 6,
-    paddingVertical: 6,
-    paddingLeft: 12,
-    paddingRight: 4,
-    elevation: 2,
+    borderRadius: 12,
+    borderWidth: 1,
+    marginBottom: 8,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    gap: 8,
   },
   savedPlaceContent: {
     flex: 1,
@@ -1793,11 +1804,9 @@ const styles = StyleSheet.create({
     alignSelf: "flex-start",
   },
   showRidesButtonContainer: {
-    position: "absolute",
-    bottom: 16,
-    left: 16,
-    right: 16,
-    zIndex: 10,
+    paddingHorizontal: 16,
+    paddingTop: 10,
+    paddingBottom: 14,
   },
   showRidesButton: {
     backgroundColor: Colors.light.primary,

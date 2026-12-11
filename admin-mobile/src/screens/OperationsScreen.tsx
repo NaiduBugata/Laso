@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, RefreshControl, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { formatMoney, mobileApi } from '../api';
 import { AdminTheme } from '../theme';
@@ -8,51 +8,66 @@ type OpsTab = 'daily_reports' | 'outstation' | 'pool' | 'live_rides' | 'drivers'
 export function OperationsScreen({ theme, liveEventsCount = 0 }: { theme: AdminTheme; liveEventsCount?: number }) {
   const [tab, setTab] = useState<OpsTab>('daily_reports');
   const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [items, setItems] = useState<any[]>([]);
   const [extraMeta, setExtraMeta] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const seqRef = useRef(0);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(search), 300);
+    return () => clearTimeout(timer);
+  }, [search]);
 
   const load = useCallback(async () => {
+    const reqId = ++seqRef.current;
     setLoading(true);
     try {
       if (tab === 'daily_reports') {
         const res = await mobileApi.dailyRides({
           reportCategory: statusFilter !== 'all' ? statusFilter : undefined,
-          rideId: search || undefined,
+          rideId: debouncedSearch || undefined,
           limit: 25,
         });
+        if (seqRef.current !== reqId) return;
         setItems(res.items || []);
         setExtraMeta(res.summary);
       } else if (tab === 'outstation') {
         const res = await mobileApi.outstationRequests();
+        if (seqRef.current !== reqId) return;
         setItems(res.items || []);
         setExtraMeta(res.summary);
       } else if (tab === 'pool') {
         const res = await mobileApi.poolRides();
+        if (seqRef.current !== reqId) return;
         setItems(res.items || []);
         setExtraMeta(res.sharedTripTotals);
       } else if (tab === 'live_rides') {
         const res = await mobileApi.rides({ activeOnly: 'true', limit: 25 });
+        if (seqRef.current !== reqId) return;
         setItems(res.items || []);
         setExtraMeta(null);
       } else if (tab === 'drivers') {
-        const res = await mobileApi.drivers({ search: search || undefined, limit: 25 });
+        const res = await mobileApi.drivers({ search: debouncedSearch || undefined, limit: 25 });
+        if (seqRef.current !== reqId) return;
         setItems(res.items || []);
         setExtraMeta(null);
       } else if (tab === 'riders') {
-        const res = await mobileApi.riders({ search: search || undefined, limit: 25 });
+        const res = await mobileApi.riders({ search: debouncedSearch || undefined, limit: 25 });
+        if (seqRef.current !== reqId) return;
         setItems(res.items || []);
         setExtraMeta(null);
       } else {
         const res = await mobileApi.parcels({ limit: 25 });
+        if (seqRef.current !== reqId) return;
         setItems(res.items || []);
         setExtraMeta(null);
       }
     } finally {
-      setLoading(false);
+      if (seqRef.current === reqId) setLoading(false);
     }
-  }, [tab, search, statusFilter]);
+  }, [tab, debouncedSearch, statusFilter]);
 
   useEffect(() => {
     void load();

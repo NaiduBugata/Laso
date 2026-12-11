@@ -9,17 +9,13 @@ import { useLocalization } from "@/utilities/LocalizationContext";
 import { ResponsiveFontSizes, ResponsiveSpacing, normalizeWidth, normalizeHeight } from "@/utils/scalingUtils";
 import { useNavigation } from '@react-navigation/native';
 import React, { useState } from "react";
-import { Keyboard, KeyboardAvoidingView, Platform, ScrollView, StatusBar, StyleSheet, TextInput, TouchableOpacity, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
-import { useDispatch } from "react-redux";
+import { Keyboard, KeyboardAvoidingView, Platform, ScrollView, StatusBar, StyleSheet } from "react-native";
 import { useAppTheme } from "@/hooks/useAppTheme";
 import HeaderWithBack from "../../components/Header";
 import { Image } from "expo-image";
 import { IMAGES } from "@/assets/images";
 import InternationalPhoneInput from "@/components/InternationalPhoneInput";
 import { postReq } from "@/config/apiService";
-import { tokenVaultStorage } from "@/config/storage/tokenVault";
-import { setAuthenticatedSession } from "@/redux/slice/authSlice";
 import { LASO_SIMULATION_MODE } from "@/src/services/simulation/runtime";
 import {
   DEFAULT_COUNTRY_ISO2,
@@ -28,20 +24,14 @@ import {
   validateRiderAuthPhone,
 } from "@/src/services/phone/countryPhoneService";
 
-// Define ICountry type since we're not using the full library
-
 const LoginRegistrationScreen = () => {
 
   // Hooks
   const navigation = useNavigation<any>();
-  const dispatch = useDispatch();
   const [inputValue, setInputValue] = useState<string>("");
-  const [password, setPassword] = useState<string>("");
-  const [showPassword, setShowPassword] = useState(false);
   const [countryIso2, setCountryIso2] = useState(DEFAULT_COUNTRY_ISO2);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { mode: colorScheme, colors } = useAppTheme();
-  const surface = colorScheme === "dark" ? colors.gray : colors.white;
   const { showToast } = useToast();
   const { translations } = useLocalization();
 
@@ -72,49 +62,41 @@ const LoginRegistrationScreen = () => {
       return;
     }
 
+    Keyboard.dismiss();
+    let resendAfterSeconds = 30;
     if (!LASO_SIMULATION_MODE) {
-      if (!password) {
-        showToast("warn", "Enter your password to sign in.");
-        return;
-      }
-      Keyboard.dismiss();
       setIsSubmitting(true);
       try {
         const resp = await postReq({
-          url: "auth/login",
+          url: "auth/otp/send",
           data: {
             phone: result.e164,
             countryCode: result.countryIso2,
-            password,
+            purpose: "login",
           },
         });
-        if (!resp?.accessToken || !resp?.user) {
-          throw new Error("Invalid authentication response from server.");
+        if (typeof resp?.resendAfterSeconds === "number") {
+          resendAfterSeconds = resp.resendAfterSeconds;
         }
-        tokenVaultStorage.setTokens(resp.accessToken, resp.refreshToken);
-        dispatch(
-          setAuthenticatedSession({
-            token: resp.accessToken,
-            user: resp.user,
-          }),
-        );
-        navigation.reset({
-          index: 0,
-          routes: [{ name: ScreenRouteNames.MAIN_APP }],
-        });
+        if (resp?.devOtp) {
+          showToast("info", `Dev OTP: ${resp.devOtp}`);
+        } else {
+          showToast("success", "6-digit verification code sent.");
+        }
       } catch (err: any) {
-        showToast("error", err?.message || "Invalid mobile number or password.");
+        showToast("error", err?.message || "Failed to send verification code.");
+        setIsSubmitting(false);
+        return;
       } finally {
         setIsSubmitting(false);
       }
-      return;
     }
 
-    Keyboard.dismiss();
     navigation.navigate(ScreenRouteNames.OTP_VERIFICATION, {
       phoneNumber: result.e164,
       countryCode: result.countryCode,
       countryIso2: result.countryIso2,
+      resendAfterSeconds,
     });
   };
 
@@ -146,8 +128,9 @@ const LoginRegistrationScreen = () => {
           >
             {translations.phoneVerificationTitle || "Login"}
           </ThemedText>
-          <ThemedText style={styles.description}>
-            {"Sign in with your registered mobile number and password"}
+          <ThemedText style={[styles.description, { color: colors.secondary_gray }]}>
+            {translations.enterPhoneDescription ||
+              "Enter your mobile number to receive a 6-digit OTP verification code."}
           </ThemedText>
 
           <ThemedView style={[styles.phoneInputContainer, { backgroundColor: colors.background }]}>
@@ -160,51 +143,12 @@ const LoginRegistrationScreen = () => {
               placeholder={translations.mobileNumber || translations.enterPhone}
             />
           </ThemedView>
-
-          {!LASO_SIMULATION_MODE && (
-            <View style={{ marginTop: ResponsiveSpacing.medium }}>
-              <ThemedText style={[styles.passwordLabel, { color: colors.text }]}>
-                Password
-              </ThemedText>
-              <View
-                style={[
-                  styles.passwordInputRow,
-                  {
-                    backgroundColor: surface,
-                    borderColor: colors.liteGray,
-                  },
-                ]}
-              >
-                <TextInput
-                  value={password}
-                  onChangeText={setPassword}
-                  placeholder="Enter your password"
-                  placeholderTextColor={colors.secondary_gray}
-                  secureTextEntry={!showPassword}
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                  style={[styles.passwordInput, { color: colors.text }]}
-                />
-                <TouchableOpacity
-                  onPress={() => setShowPassword((prev) => !prev)}
-                  style={styles.eyeButton}
-                  accessibilityLabel={showPassword ? "Hide password" : "Show password"}
-                >
-                  <Ionicons
-                    name={showPassword ? "eye-off-outline" : "eye-outline"}
-                    size={20}
-                    color={colors.secondary_gray}
-                  />
-                </TouchableOpacity>
-              </View>
-            </View>
-          )}
         </ScrollView>
 
         {/* Next Button - positioned at the bottom but above keyboard */}
-        <ThemedView style={styles.buttonContainer}>
+        <ThemedView style={[styles.buttonContainer, { backgroundColor: colors.background }]}>
           <Button onPress={handleNext} loading={isSubmitting} disabled={isSubmitting}>
-            {isSubmitting ? (translations.loading || "Signing in...") : LASO_SIMULATION_MODE ? "Continue" : "Sign In"}
+            {isSubmitting ? (translations.loading || "Sending OTP...") : "Send OTP"}
           </Button>
           <Button mode="outlined" onPress={handleRegistration} style={styles.getStartedButton}>
             Get Started

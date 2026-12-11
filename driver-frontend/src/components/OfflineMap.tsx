@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from "react";
+import React, { memo, useEffect, useMemo, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import polyline from "@mapbox/polyline";
@@ -28,7 +28,7 @@ class MapErrorBoundary extends React.Component<
   }
 }
 
-export function OfflineMap({
+export const OfflineMap = memo(function OfflineMap({
   theme,
   progress = 0,
   label = "Thimphu",
@@ -54,7 +54,26 @@ export function OfflineMap({
     if (pickupCoord && Number.isFinite(pickupCoord.latitude)) return pickupCoord;
     if (destinationCoord && Number.isFinite(destinationCoord.latitude)) return destinationCoord;
     return { latitude: 27.4712, longitude: 89.6339 };
-  }, [driverCoord, pickupCoord, destinationCoord]);
+  }, [driverCoord?.latitude, driverCoord?.longitude, pickupCoord?.latitude, pickupCoord?.longitude, destinationCoord?.latitude, destinationCoord?.longitude]);
+
+  const initialRegionRef = useRef({
+    latitude: center.latitude,
+    longitude: center.longitude,
+    latitudeDelta: delta,
+    longitudeDelta: delta,
+  });
+
+  useEffect(() => {
+    mapRef.current?.animateToRegion(
+      {
+        latitude: center.latitude,
+        longitude: center.longitude,
+        latitudeDelta: delta,
+        longitudeDelta: delta,
+      },
+      250,
+    );
+  }, [center.latitude, center.longitude, delta]);
 
   const routeCoords = useMemo<LatLngPoint[]>(() => {
     if (encodedPolyline) {
@@ -83,12 +102,7 @@ export function OfflineMap({
         <MapView
           ref={mapRef}
           style={StyleSheet.absoluteFillObject}
-          region={{
-            latitude: center.latitude,
-            longitude: center.longitude,
-            latitudeDelta: delta,
-            longitudeDelta: delta,
-          }}
+          initialRegion={initialRegionRef.current}
         >
           {driverCoord ? (
             <Marker coordinate={driverCoord} title="Your Location" pinColor={theme.brand.navy} />
@@ -130,7 +144,7 @@ export function OfflineMap({
       </View>
     </View>
   );
-}
+});
 
 const styles = StyleSheet.create({
   map: {

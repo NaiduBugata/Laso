@@ -188,12 +188,6 @@ const MyAccountScreen = () => {
       route: ScreenRouteNames.EDIT_PROFILE,
     },
     {
-      id: "theme",
-      title: translations.darkMode || "Dark mode",
-      icon: mode === "dark" ? "moon-outline" : "sunny-outline",
-      isThemeToggle: true,
-    },
-    {
       id: "2",
       title: translations.language || "Language",
       icon: "language-outline",
@@ -343,10 +337,49 @@ const MyAccountScreen = () => {
         contentContainerStyle={{ ...styles.scrollContainer, backgroundColor: colors.background }}
       >
         <ThemedView style={[styles.container, { backgroundColor: colors.background }]}>
-          <ThemedText style={[styles.screenTitle, { color: colors.text }]} fontWeight="semibold">Profile</ThemedText>
+          <View style={styles.headerRow}>
+            <ThemedText style={[styles.screenTitle, { color: colors.text }]} fontWeight="semibold">
+              Profile
+            </ThemedText>
+            <View
+              style={[
+                styles.themeTogglePill,
+                {
+                  backgroundColor: colors.surfaceSecondary,
+                  borderColor: colors.border,
+                },
+              ]}
+            >
+              <Ionicons
+                name={mode === "dark" ? "moon" : "sunny"}
+                size={18}
+                color={colors.primary}
+              />
+              <ThemedText style={[styles.themeToggleLabel, { color: colors.text }]} fontWeight="medium">
+                {mode === "dark" ? "Dark" : "Light"}
+              </ThemedText>
+              <Switch
+                value={mode === "dark"}
+                onValueChange={(enabled) => {
+                  setMode(enabled ? "dark" : "light");
+                }}
+                accessibilityRole="switch"
+                accessibilityLabel={translations.darkMode || "Dark mode"}
+                trackColor={{
+                  false: colors.tokens.disabled.background,
+                  true: colors.tokens.action.primary,
+                }}
+                thumbColor={
+                  mode === "dark"
+                    ? colors.tokens.action.onPrimary
+                    : colors.tokens.background.surface
+                }
+              />
+            </View>
+          </View>
 
           <ThemedView style={[styles.profileSection, { backgroundColor: colors.surfaceSecondary, borderColor: colors.border }]}>
-            <View style={[styles.profileImageContainer, { backgroundColor: colors.primaryLight }]}>
+            <View style={[styles.profileImageContainer, { backgroundColor: colors.primaryLight, borderColor: colors.primary }]}>
               {userData?.image || userData?.profile_image ? (
                 <Image source={{ uri: userData.image || userData.profile_image }} style={styles.profileImage} />
               ) : (
@@ -354,10 +387,10 @@ const MyAccountScreen = () => {
               )}
             </View>
             <View style={styles.profileDetails}>
-              <ThemedText style={styles.userName} fontWeight="semibold">
+              <ThemedText style={[styles.userName, { color: colors.text }]} fontWeight="semibold">
                 {userData?.name || translations.guest || "LASO User"}
               </ThemedText>
-              <ThemedText style={styles.userPhone} fontWeight="regular">
+              <ThemedText style={[styles.userPhone, { color: colors.secondary_gray }]} fontWeight="regular">
                 {userData?.mobile || "Mobile number"}
               </ThemedText>
             </View>
@@ -418,11 +451,30 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.light.white,
     paddingHorizontal: ResponsiveSpacing.medium,
   },
+  headerRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginTop: ResponsiveSpacing.large,
+    marginBottom: ResponsiveSpacing.large,
+    gap: 12,
+  },
   screenTitle: {
     fontSize: 28,
     lineHeight: 34,
-    marginTop: ResponsiveSpacing.large,
-    marginBottom: ResponsiveSpacing.large,
+  },
+  themeTogglePill: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingLeft: 10,
+    paddingRight: 4,
+    paddingVertical: 4,
+    borderRadius: 20,
+    borderWidth: 1,
+  },
+  themeToggleLabel: {
+    fontSize: 13,
   },
   profileSection: {
     alignItems: "center",

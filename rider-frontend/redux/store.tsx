@@ -89,24 +89,44 @@ export const store = configureStore({
   reducer: persistedReducer,
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({
-      serializableCheck: {
-        ignoredActions: [
-          'persist/PERSIST',
-          'persist/REHYDRATE',
-          'persist/PAUSE',
-          'persist/PURGE',
-          'persist/REGISTER',
-          'persist/FLUSH',
-          'socket/setConnectionError' // Ignore socket error actions
-        ],
-        ignoredActionPaths: ['meta.arg', 'payload.timestamp', 'payload.error'],
-        ignoredPaths: ['_persist', 'socket.connection.error']
-      },
-      // Enable immutability checks only in development
-      immutableCheck: __DEV__ ? {
-        warnAfter: 128, // Warn after 128ms
-        ignoredPaths: ['_persist', 'socket.connection.error']
-      } : false
+      serializableCheck: __DEV__
+        ? {
+            warnAfter: 256,
+            ignoredActions: [
+              'persist/PERSIST',
+              'persist/REHYDRATE',
+              'persist/PAUSE',
+              'persist/PURGE',
+              'persist/REGISTER',
+              'persist/FLUSH',
+              'socket/setConnectionError'
+            ],
+            ignoredActionPaths: ['meta.arg', 'payload.timestamp', 'payload.error'],
+            ignoredPaths: [
+              '_persist',
+              'socket.connection.error',
+              'activeRegions',
+              'rides.rideTypes',
+              'rides.vehicleSegments',
+              'supportReasons',
+              'recentDestinations',
+            ]
+          }
+        : false,
+      immutableCheck: __DEV__
+        ? {
+            warnAfter: 256,
+            ignoredPaths: [
+              '_persist',
+              'socket.connection.error',
+              'activeRegions',
+              'rides.rideTypes',
+              'rides.vehicleSegments',
+              'supportReasons',
+              'recentDestinations',
+            ]
+          }
+        : false
     }),
   // Enable Redux DevTools only in development
   devTools: __DEV__ && {
@@ -120,22 +140,6 @@ export const persistor = persistStore(store);
 
 export type RootState = ReturnType<typeof store.getState>;
 export type AppDispatch = typeof store.dispatch;
-
-// Performance monitoring for Redux
-if (__DEV__) {
-  let lastActionTime = Date.now();
-  
-  store.subscribe(() => {
-    const now = Date.now();
-    const timeDiff = now - lastActionTime;
-    
-    if (timeDiff > 100) {
-      console.warn(`Redux action took ${timeDiff}ms - consider optimization`);
-    }
-    
-    lastActionTime = now;
-  });
-}
 
 // Memory cleanup helper
 export const cleanupStore = () => {

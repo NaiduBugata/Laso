@@ -77,6 +77,8 @@ export class RecordConsentDto {
 }
 
 export class UpsertSavedPlaceDto {
+  @ApiPropertyOptional() @IsOptional() @IsString() id?: string;
+
   @ApiProperty({ enum: ['home', 'work', 'custom'] })
   @IsString()
   label!: 'home' | 'work' | 'custom';
@@ -302,33 +304,56 @@ export class UsersService {
   async upsertSavedPlace(userId: string, dto: UpsertSavedPlaceDto) {
     const uid = new Types.ObjectId(userId);
     const point = toGeoJsonPoint({ latitude: dto.latitude, longitude: dto.longitude });
-    const filter =
-      dto.label === 'home' || dto.label === 'work'
-        ? { userId: uid, label: dto.label }
-        : { _id: new Types.ObjectId(), userId: uid };
+    const normalizedLabel: 'home' | 'work' | 'custom' =
+      dto.label === 'home' || dto.label === 'work' ? dto.label : 'custom';
+    const trimmedName = (dto.customName || normalizedLabel).trim() || normalizedLabel;
+    const trimmedAddress = dto.addressText.trim();
+    if (!trimmedAddress) {
+      throw new DomainException('ADDRESS_REQUIRED', 'Address text is required.', HttpStatus.BAD_REQUEST);
+    }
+
+    let filter: Record<string, unknown>;
+    if (dto.id) {
+      if (!Types.ObjectId.isValid(dto.id)) {
+        throw new DomainException('PLACE_NOT_FOUND', 'Saved place not found.', HttpStatus.NOT_FOUND);
+      }
+      filter = { _id: new Types.ObjectId(dto.id), userId: uid };
+    } else if (normalizedLabel === 'home' || normalizedLabel === 'work') {
+      filter = { userId: uid, label: normalizedLabel };
+    } else {
+      filter = { _id: new Types.ObjectId(), userId: uid };
+    }
+
     const doc = await this.savedPlaceModel.findOneAndUpdate(
       filter,
       {
         $set: {
-          label: dto.label,
-          customName: dto.customName || dto.label,
-          addressText: dto.addressText,
+          label: normalizedLabel,
+          customName: trimmedName,
+          addressText: trimmedAddress,
           location: point,
           placeId: dto.placeId || null,
         },
       },
-      { upsert: true, new: true },
+      { upsert: !dto.id, new: true },
     );
+    if (!doc) {
+      throw new DomainException('PLACE_NOT_FOUND', 'Saved place not found.', HttpStatus.NOT_FOUND);
+    }
     return {
       id: doc._id.toString(),
       label: doc.label,
       customName: doc.customName,
       addressText: doc.addressText,
       ...fromGeoJsonPoint(doc.location),
+      placeId: doc.placeId,
     };
   }
 
   async deleteSavedPlace(userId: string, placeId: string) {
+    if (!Types.ObjectId.isValid(placeId)) {
+      throw new DomainException('PLACE_NOT_FOUND', 'Saved place not found.', HttpStatus.NOT_FOUND);
+    }
     const res = await this.savedPlaceModel.deleteOne({
       _id: new Types.ObjectId(placeId),
       userId: new Types.ObjectId(userId),
@@ -463,6 +488,16 @@ export class UsersController {
   @ApiOperation({ summary: 'Upsert saved Home/Work/custom place' })
   upsertSavedPlace(@CurrentUser() user: AuthenticatedPrincipal, @Body() dto: UpsertSavedPlaceDto) {
     return this.users.upsertSavedPlace(user.userId, dto);
+  }
+
+  @Patch('saved-places/:placeId')
+  @ApiOperation({ summary: 'Update an existing saved place' })
+  updateSavedPlace(
+    @CurrentUser() user: AuthenticatedPrincipal,
+    @Param('placeId') placeId: string,
+    @Body() dto: UpsertSavedPlaceDto,
+  ) {
+    return this.users.upsertSavedPlace(user.userId, { ...dto, id: placeId });
   }
 
   @Delete('saved-places/:placeId')

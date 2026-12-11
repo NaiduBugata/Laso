@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
-import { Alert, Pressable, Text, View } from "react-native";
+import { Alert, BackHandler, Pressable, Text, View } from "react-native";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
-import { ActionButton, Badge, Field, Heading, Muted, Panel, Screen } from "../components/Ui";
+import { ActionButton, Badge, Field, Heading, IconButton, Muted, Panel, Screen } from "../components/Ui";
 import { fontFamily, radius, spacing, ThemeTokens } from "../theme/tokens";
 import { LanguageCode, useLocalization } from "../localization";
 import {
@@ -68,6 +68,15 @@ export function MoreScreen({
   }, [openNotifications]);
 
   useEffect(() => {
+    if (page === "menu") return;
+    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+      setPage("menu");
+      return true;
+    });
+    return () => sub.remove();
+  }, [page]);
+
+  useEffect(() => {
     setFullName(profile.fullName);
     setCity(profile.city);
     setEmail(profile.email || "");
@@ -95,20 +104,17 @@ export function MoreScreen({
 
     return (
       <Screen theme={theme} contentStyle={{ paddingTop: spacing.lg, paddingBottom: 116 }}>
-        <Heading
-          title={titleMap[page]}
-          theme={theme}
-          action={
-            <ActionButton
-              label={t("common.back")}
-              icon="arrow-left"
-              variant="outline"
-              compact
-              theme={theme}
-              onPress={() => setPage("menu")}
-            />
-          }
-        />
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 10, marginBottom: spacing.xs }}>
+          <IconButton
+            icon="arrow-left"
+            label={t("common.back")}
+            theme={theme}
+            onPress={() => setPage("menu")}
+          />
+          <Text style={{ color: theme.text, fontFamily: fontFamily.bold, fontSize: 24, lineHeight: 28, flex: 1 }}>
+            {titleMap[page]}
+          </Text>
+        </View>
 
         {page === "profile" ? (
           <>
@@ -470,7 +476,7 @@ export function MoreScreen({
                   <MaterialCommunityIcons
                     name={row.icon}
                     size={21}
-                    color={row.tone === "danger" ? theme.error : theme.navy}
+                    color={row.tone === "danger" ? theme.error : theme.primary}
                   />
                 </View>
                 <View style={{ flex: 1, gap: 2 }}>

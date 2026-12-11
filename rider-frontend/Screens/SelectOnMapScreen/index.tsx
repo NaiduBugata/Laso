@@ -602,7 +602,30 @@ function SelectOnMapScreen() {
           showsUserLocation={hasLocationPermission}
         />
 
-        <View style={[styles.searchContainer, { top: insets.top + normalizeHeight(60) }]}>
+        <TouchableOpacity
+          style={[
+            styles.mapBackButton,
+            {
+              top: insets.top + normalizeHeight(12),
+              backgroundColor: colors.tokens.background.surface,
+              borderColor: colors.tokens.border.subtle,
+            },
+          ]}
+          onPress={() => {
+            if (navigation.canGoBack()) navigation.goBack();
+          }}
+          activeOpacity={0.8}
+          accessibilityLabel={translations.back}
+          accessibilityRole="button"
+        >
+          <Ionicons
+            name="arrow-back"
+            size={24}
+            color={colors.tokens.text.primary}
+          />
+        </TouchableOpacity>
+
+        <View style={[styles.searchContainer, { top: insets.top + normalizeHeight(68) }]}>
           <View style={[
             styles.searchBar,
             { backgroundColor: colors.tokens.background.surface },
@@ -808,28 +831,6 @@ function SelectOnMapScreen() {
             name="locate"
             size={24}
             color={colors.tokens.action.onPrimary}
-          />
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={[
-            styles.mapBackButton,
-            {
-              bottom: height * 0.32 + insets.bottom,
-              backgroundColor: colors.tokens.background.surface,
-            },
-          ]}
-          onPress={() => {
-            if (navigation.canGoBack()) navigation.goBack();
-          }}
-          activeOpacity={0.8}
-          accessibilityLabel={translations.back}
-          accessibilityRole="button"
-        >
-          <Ionicons
-            name="arrow-back"
-            size={24}
-            color={colors.tokens.text.primary}
           />
         </TouchableOpacity>
 
@@ -1106,16 +1107,14 @@ const styles = StyleSheet.create({
   },
   mapBackButton: {
     position: "absolute",
-    left: normalizeWidth(20),
-    width: normalizeWidth(48),
-    height: normalizeHeight(48),
-    borderRadius: normalizeWidth(24),
+    left: normalizeWidth(16),
+    width: normalizeWidth(44),
+    height: normalizeWidth(44),
+    borderRadius: normalizeWidth(22),
+    borderWidth: 1,
     justifyContent: "center",
     alignItems: "center",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: normalizeHeight(4) },
-    shadowOpacity: 0.2,
-    shadowRadius: normalizeWidth(6),
+    zIndex: 6,
     elevation: 6,
   },
   crosshairContainer: {
@@ -1184,7 +1183,6 @@ const styles = StyleSheet.create({
     fontSize: ResponsiveFontSizes.small,
   },
   selectedPlaceName: {
-    color: Colors.light.tokens.text.primary,
     fontSize: ResponsiveFontSizes.medium,
     fontWeight: "700",
     marginBottom: normalizeHeight(2),

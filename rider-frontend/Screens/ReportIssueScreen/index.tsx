@@ -143,10 +143,12 @@ const ReportIssueScreen = () => {
         <TouchableOpacity 
           style={styles.backButton}
           onPress={() => navigation.goBack()}
+          accessibilityRole="button"
+          accessibilityLabel="Back"
         >
           <Ionicons name="arrow-back" size={24} color={colors.tokens.text.primary} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Report Issue</Text>
+        <Text style={[styles.headerTitle, { color: colors.tokens.text.primary }]}>Report Issue</Text>
         <View style={styles.placeholderButton} />
       </View>
       
@@ -157,7 +159,7 @@ const ReportIssueScreen = () => {
       >
         {/* Current Ride Info */}
         <View style={styles.rideInfoContainer}>
-          <Text style={styles.rideInfoTitle}>Active Ride</Text>
+          <Text style={[styles.rideInfoTitle, { color: colors.tokens.text.primary }]}>Active Ride</Text>
           <TouchableOpacity 
             style={[
               styles.rideInfoCard,
@@ -191,7 +193,7 @@ const ReportIssueScreen = () => {
             <View style={styles.rideDetailsContainer}>
               <View style={styles.rideInfoRow}>
                 <Ionicons name="car" size={20} color={colors.tokens.action.primary} />
-                <Text style={styles.rideInfoText}>Ride #...{shortRideId}</Text>
+                <Text style={[styles.rideInfoText, { color: colors.tokens.text.primary }]}>Ride #...{shortRideId}</Text>
                 {rideDetails.status && (
                   <View
                     style={[
@@ -220,7 +222,7 @@ const ReportIssueScreen = () => {
                   ]}
                 >
                   <Ionicons name="person" size={14} color={colors.tokens.text.secondary} />
-                  <Text style={styles.driverInfoText} numberOfLines={1}>
+                  <Text style={[styles.driverInfoText, { color: colors.tokens.text.secondary }]} numberOfLines={1}>
                     {rideDetails.driverName} • {rideDetails.vehicleNumber}
                   </Text>
                 </View>
@@ -234,7 +236,7 @@ const ReportIssueScreen = () => {
                       { backgroundColor: colors.tokens.map.pickup },
                     ]}
                   />
-                  <Text style={styles.routeText} numberOfLines={1}>{rideDetails.source}</Text>
+                  <Text style={[styles.routeText, { color: colors.tokens.text.primary }]} numberOfLines={1}>{rideDetails.source}</Text>
                 </View>
                 <View
                   style={[
@@ -250,17 +252,17 @@ const ReportIssueScreen = () => {
                       { backgroundColor: colors.tokens.map.destination },
                     ]}
                   />
-                  <Text style={styles.routeText} numberOfLines={1}>{rideDetails.destination}</Text>
+                  <Text style={[styles.routeText, { color: colors.tokens.text.primary }]} numberOfLines={1}>{rideDetails.destination}</Text>
                 </View>
               </View>
             </View>
           </TouchableOpacity>
-          <Text style={styles.rideInfoSubtitle}>Select the ride you want to report an issue for</Text>
+          <Text style={[styles.rideInfoSubtitle, { color: colors.tokens.text.secondary }]}>Select the ride you want to report an issue for</Text>
         </View>
         
         {/* Issue Type Selector */}
         <View style={styles.formSection}>
-          <Text style={styles.sectionTitle}>Select Issue Type</Text>
+          <Text style={[styles.sectionTitle, { color: colors.tokens.text.primary }]}>Select Issue Type</Text>
           <View style={styles.dropdownContainer}>
             <DropDownPicker
               open={open}
@@ -300,7 +302,7 @@ const ReportIssueScreen = () => {
         
         {/* Message Input */}
         <View style={styles.formSection}>
-          <Text style={styles.sectionTitle}>Describe Your Issue</Text>
+          <Text style={[styles.sectionTitle, { color: colors.tokens.text.primary }]}>Describe Your Issue</Text>
           <TextInput
             style={[
               styles.messageInput,
@@ -354,11 +356,11 @@ const ReportIssueScreen = () => {
               </Text>
             </View>
           ) : (
-            <Text style={styles.submitButtonText}>Submit Report</Text>
+            <Text style={[styles.submitButtonText, { color: colors.tokens.action.onPrimary }]}>Submit Report</Text>
           )}
         </TouchableOpacity>
 
-        <Text style={styles.noteText}>
+        <Text style={[styles.noteText, { color: colors.tokens.text.secondary }]}>
           Your saved reports are listed here.
         </Text>
       </ScrollView>

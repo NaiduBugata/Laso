@@ -598,8 +598,10 @@ const ChangeDestinationScreen: React.FC<ChangeDestinationScreenProps> = () => {
             { backgroundColor: colors.tokens.background.surface },
           ]}
           onPress={() => navigation.goBack()}
+          accessibilityRole="button"
+          accessibilityLabel="Go back"
         >
-          <Ionicons name="arrow-back" size={24} color={colors.tokens.action.primary} />
+          <Ionicons name="arrow-back" size={24} color={colors.tokens.text.primary} />
         </TouchableOpacity>
         <ThemedText style={styles.headerTitle} fontWeight="semibold">Change Destination</ThemedText>
       </ThemedView>

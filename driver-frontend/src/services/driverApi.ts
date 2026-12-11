@@ -148,6 +148,7 @@ driverHttp.interceptors.response.use(
       original &&
       !original._retry &&
       !original.url?.includes("/driver/auth/token/refresh") &&
+      !original.url?.includes("/driver/auth/otp/") &&
       !original.url?.includes("/driver/auth/login") &&
       !original.url?.includes("/driver/auth/register") &&
       !original.url?.includes("/driver/auth/password/") &&
@@ -170,7 +171,37 @@ driverHttp.interceptors.response.use(
 );
 
 export const driverApi = {
-  // Authentication (Password-based, no SMS OTP)
+  // Authentication (6-digit mobile OTP)
+  async sendOtp(body: { phone: string; countryCode: "BT" | "IN"; purpose?: "login" | "register" }) {
+    const res = await driverHttp.post("/driver/auth/otp/send", body);
+    return unwrap<{
+      phoneE164: string;
+      countryCode: string;
+      callingCode: string;
+      expiresInSeconds: number;
+      resendAfterSeconds?: number;
+      devOtp?: string;
+    }>(res.data);
+  },
+  async verifyOtp(body: {
+    phone: string;
+    countryCode: "BT" | "IN";
+    otp: string;
+    purpose?: "login" | "register";
+    fullName?: string;
+    email?: string;
+    serviceRegionSlug?: string;
+  }) {
+    const res = await driverHttp.post("/driver/auth/otp/verify", {
+      ...body,
+      platform: "android",
+    });
+    const data = unwrap(res.data);
+    if (data?.accessToken) {
+      await driverTokenStore.setTokens(data.accessToken, data.refreshToken);
+    }
+    return data;
+  },
   async registerWithPassword(body: {
     fullName: string;
     phone: string;

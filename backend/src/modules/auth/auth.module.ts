@@ -121,6 +121,21 @@ export class VerifyOtpDto {
   @IsOptional()
   @IsString()
   appVersion?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  fullName?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsEmail()
+  email?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  serviceRegionSlug?: string;
 }
 
 export class CompleteRegistrationDto {
@@ -359,7 +374,7 @@ export class AuthService {
       );
     }
 
-    if (role === UserRole.CONSUMER) {
+    if (role === UserRole.CONSUMER || role === UserRole.DRIVER) {
       const restriction = validateRiderAuthPhoneRestriction(phone);
       if (!restriction.allowed) {
         throw new DomainException(restriction.code, restriction.message, HttpStatus.BAD_REQUEST);
@@ -374,9 +389,11 @@ export class AuthService {
       );
     }
 
-    // Rate limiting via Redis (phone 3 / 10min, IP 15 / 1h)
+    const isDevTestOtp = env.NODE_ENV !== 'production' && env.SMS_PROVIDER === 'test' && env.TEST_OTP_MODE;
+
+    // Rate limiting via Redis (prod: phone 3 / 10min, IP 25 / 1h; dev test-OTP: relaxed for E2E verification)
     const phoneCount = await this.redis.incrWithWindow(`rl:otp:phone:${role}:${phone.e164}`, 600);
-    if (phoneCount > 3) {
+    if (phoneCount > (isDevTestOtp ? 20 : 3)) {
       throw new DomainException(
         'OTP_RATE_LIMIT_EXCEEDED',
         'Too many OTP requests for this mobile number. Please wait before retrying.',
@@ -384,22 +401,31 @@ export class AuthService {
       );
     }
     const ipCount = await this.redis.incrWithWindow(`rl:otp:ip:${ipAddress || 'unknown'}`, 3600);
-    if (ipCount > 25) {
+    if (ipCount > (isDevTestOtp ? 120 : 25)) {
       throw new DomainException('IP_RATE_LIMIT_EXCEEDED', 'Too many OTP requests from this network.', HttpStatus.TOO_MANY_REQUESTS);
     }
 
-    // Cooldown check (30s)
+    // Cooldown check (30s in production, 2s anti-double-tap guard in dev)
     const latest = await this.otpModel
       .findOne({ phoneE164: phone.e164, role, consumedAt: null })
       .sort({ createdAt: -1 })
       .lean()
       .exec();
-    if (latest && latest.expiresAt.getTime() > Date.now() && Date.now() - new Date((latest as unknown as { createdAt: Date }).createdAt).getTime() < 2000) {
-      // Short 2s anti-double-tap guard
+    const minCooldownMs = isDevTestOtp ? 2000 : 30000;
+    if (
+      latest &&
+      latest.expiresAt.getTime() > Date.now() &&
+      Date.now() - new Date((latest as unknown as { createdAt: Date }).createdAt).getTime() < minCooldownMs
+    ) {
+      throw new DomainException(
+        'OTP_COOLDOWN_ACTIVE',
+        'Please wait before requesting another verification code.',
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
     }
 
     const otpPlain =
-      env.TEST_OTP_MODE && env.NODE_ENV !== 'production' && env.TEST_OTP_FIXED_CODE
+      isDevTestOtp && env.TEST_OTP_FIXED_CODE
         ? env.TEST_OTP_FIXED_CODE
         : generateNumericOtp(6);
 
@@ -432,7 +458,9 @@ export class AuthService {
       countryCode: phone.countryCode,
       callingCode: phone.callingCode,
       expiresInSeconds: 300,
+      resendAfterSeconds: 30,
       deliveryProvider: smsRes.provider,
+      ...(isDevTestOtp ? { devOtp: otpPlain } : {}),
     };
   }
 
@@ -442,7 +470,7 @@ export class AuthService {
     if (!phone.valid || !phone.isMobile) {
       throw new DomainException('INVALID_MOBILE_NUMBER', 'Invalid mobile number.', HttpStatus.BAD_REQUEST);
     }
-    if (role === UserRole.CONSUMER) {
+    if (role === UserRole.CONSUMER || role === UserRole.DRIVER) {
       const restriction = validateRiderAuthPhoneRestriction(phone);
       if (!restriction.allowed) {
         throw new DomainException(restriction.code, restriction.message, HttpStatus.BAD_REQUEST);
@@ -493,21 +521,36 @@ export class AuthService {
         let driver = await this.driverModel.findOne({ phoneE164: phone.e164 }).session(session).exec();
         const isNewDriver = !driver;
         if (!driver) {
+          const rawFull = (dto.fullName || '').trim();
+          const nameParts = rawFull.split(/\s+/).filter(Boolean);
+          const firstName = nameParts[0] || '';
+          const lastName = nameParts.slice(1).join(' ');
           const [created] = await this.driverModel.create(
             [
               {
                 publicId: `drv_${uuidv4().slice(0, 12)}`,
                 phoneE164: phone.e164,
-                kycStatus: KycStatus.PENDING,
+                countryCode: phone.countryCode,
+                callingCode: phone.callingCode,
+                phoneVerified: true,
+                firstName,
+                lastName,
+                fullName: rawFull,
+                email: dto.email?.trim().toLowerCase() || null,
+                serviceRegionSlug: (dto.serviceRegionSlug || (phone.countryCode === 'IN' ? 'bengaluru' : 'thimphu')).toLowerCase(),
+                kycStatus: KycStatus.NOT_SUBMITTED,
               },
             ],
             { session },
           );
           driver = created;
           await this.walletModel.create(
-            [{ ownerType: 'driver', ownerId: driver._id, currencyCode: 'BTN', availableBalanceMinor: 0, heldBalanceMinor: 0 }],
+            [{ ownerType: 'driver', ownerId: driver._id, currencyCode: phone.countryCode === 'IN' ? 'INR' : 'BTN', availableBalanceMinor: 0, heldBalanceMinor: 0 }],
             { session },
           );
+        } else if (!driver.phoneVerified) {
+          driver.phoneVerified = true;
+          await driver.save({ session });
         }
         if (driver.isSuspended) {
           throw new DomainException('ACCOUNT_SUSPENDED', 'Driver account is suspended.', HttpStatus.FORBIDDEN);
@@ -519,6 +562,7 @@ export class AuthService {
             id: driver._id.toString(),
             publicId: driver.publicId,
             phoneE164: driver.phoneE164,
+            countryCode: driver.countryCode || phone.countryCode,
             fullName: driver.fullName,
             kycStatus: driver.kycStatus,
             role: UserRole.DRIVER,
@@ -550,6 +594,11 @@ export class AuthService {
 
       if (existingUser.status === 'suspended' || existingUser.status === 'deleted') {
         throw new DomainException('ACCOUNT_SUSPENDED', 'This account is suspended or closed.', HttpStatus.FORBIDDEN);
+      }
+
+      if (!existingUser.phoneVerified) {
+        existingUser.phoneVerified = true;
+        await existingUser.save({ session });
       }
 
       const tokens = await this.issueSessionTokens(
@@ -611,6 +660,7 @@ export class AuthService {
             countryCode: countryCode || 'BT',
             callingCode: callingCode || '+975',
             nationalNumber: nationalNumber || phoneE164,
+            phoneVerified: true,
             firstName: dto.firstName.trim(),
             lastName: (dto.lastName || '').trim(),
             fullName: fullName || 'LASO User',

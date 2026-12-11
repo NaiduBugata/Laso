@@ -492,7 +492,7 @@ export function RideScreen({
 
       {!activeRide && !activeParcel && pendingOffers.length === 0 ? (
         <Panel theme={theme}>
-          <MaterialCommunityIcons name="car-connected" size={32} color={theme.navy} />
+          <MaterialCommunityIcons name="car-connected" size={32} color={theme.primary} />
           <Text style={{ color: theme.text, fontFamily: fontFamily.bold, fontSize: 17 }}>
             {isOnline ? "Listening for live Ride & Parcel requests" : "You are currently offline"}
           </Text>

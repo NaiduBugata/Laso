@@ -45,9 +45,6 @@ const UserRegistrationScreen = () => {
   const [countryIso2, setCountryIso2] = useState<string>(initialIso);
   const [mobile, setMobile] = useState(prefilledPhone || "");
   const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -87,62 +84,12 @@ const UserRegistrationScreen = () => {
       showToast("warn", "Enter a valid email address.");
       return;
     }
-    if (!LASO_SIMULATION_MODE && !onboardingToken) {
-      if (password.length < 8) {
-        showToast("warn", "Password must be at least 8 characters.");
-        return;
-      }
-      if (password !== confirmPassword) {
-        showToast("warn", "Passwords do not match.");
-        return;
-      }
-    }
     if (!acceptedTerms) {
       showToast("warn", "Please accept the Terms and Conditions to continue.");
       return;
     }
 
     Keyboard.dismiss();
-
-    // Register immediately with password (no SMS OTP dependency)
-    if (!LASO_SIMULATION_MODE && !onboardingToken) {
-      const phoneValidation = validateRiderAuthPhone(mobile, countryIso2);
-      if (!phoneValidation.valid) {
-        showToast("warn", getPhoneValidationMessage(phoneValidation.reason));
-        return;
-      }
-      setIsSubmitting(true);
-      try {
-        const regResp = await postReq({
-          url: "auth/password/register",
-          data: {
-            fullName,
-            phone: phoneValidation.e164,
-            countryCode: phoneValidation.countryIso2,
-            ...(emailAddress ? { email: emailAddress } : {}),
-            password,
-            confirmPassword,
-            acceptedTerms: true,
-          },
-        });
-        tokenVaultStorage.setTokens(regResp.accessToken, regResp.refreshToken);
-        dispatch(
-          setAuthenticatedSession({
-            token: regResp.accessToken,
-            user: regResp.user,
-          }),
-        );
-        navigation.reset({
-          index: 0,
-          routes: [{ name: ScreenRouteNames.MAIN_APP }],
-        });
-      } catch (err: any) {
-        showToast("error", err?.message || "Failed to create account.");
-      } finally {
-        setIsSubmitting(false);
-      }
-      return;
-    }
 
     // Complete onboarding directly when arriving with a verified onboarding JWT
     if (!LASO_SIMULATION_MODE && onboardingToken) {
@@ -205,6 +152,7 @@ const UserRegistrationScreen = () => {
       countryIso2: phoneValidation.countryIso2,
     };
 
+    let resendAfterSeconds = 30;
     if (!LASO_SIMULATION_MODE) {
       setIsSubmitting(true);
       try {
@@ -216,8 +164,13 @@ const UserRegistrationScreen = () => {
             purpose: "register",
           },
         });
+        if (typeof resp?.resendAfterSeconds === "number") {
+          resendAfterSeconds = resp.resendAfterSeconds;
+        }
         if (resp?.devOtp) {
           showToast("info", `Dev OTP: ${resp.devOtp}`);
+        } else {
+          showToast("success", "6-digit verification code sent.");
         }
       } catch (err: any) {
         showToast("error", err?.message || "Failed to send verification code.");
@@ -233,6 +186,7 @@ const UserRegistrationScreen = () => {
       countryCode: phoneValidation.countryCode,
       countryIso2: phoneValidation.countryIso2,
       registration,
+      resendAfterSeconds,
     });
   };
 
@@ -265,14 +219,20 @@ const UserRegistrationScreen = () => {
         />
 
         <ThemedText style={[styles.label, { color: colors.text }]}>Mobile number</ThemedText>
-        <InternationalPhoneInput
-          value={mobile}
-          countryIso2={countryIso2}
-          onChangeText={setMobile}
-          onCountryChange={handleCountryChange}
-          allowedIsoCodes={RIDER_AUTH_COUNTRIES}
-          placeholder={translations.mobileNumber || "Mobile number"}
-        />
+        {onboardingToken && prefilledPhone ? (
+          <View style={[inputStyle, { justifyContent: "center" }]}>
+            <ThemedText style={{ color: colors.text }}>{prefilledPhone}</ThemedText>
+          </View>
+        ) : (
+          <InternationalPhoneInput
+            value={mobile}
+            countryIso2={countryIso2}
+            onChangeText={setMobile}
+            onCountryChange={handleCountryChange}
+            allowedIsoCodes={RIDER_AUTH_COUNTRIES}
+            placeholder={translations.mobileNumber || "Mobile number"}
+          />
+        )}
 
         <ThemedText style={[styles.label, { color: colors.text }]}>Email address (optional)</ThemedText>
         <TextInput
@@ -285,55 +245,6 @@ const UserRegistrationScreen = () => {
           autoCorrect={false}
           style={inputStyle}
         />
-
-        {!LASO_SIMULATION_MODE && !onboardingToken && (
-          <>
-            <ThemedText style={[styles.label, { color: colors.text }]}>Password</ThemedText>
-            <View
-              style={[
-                styles.passwordRow,
-                {
-                  backgroundColor: surface,
-                  borderColor: colors.liteGray,
-                },
-              ]}
-            >
-              <TextInput
-                value={password}
-                onChangeText={setPassword}
-                placeholder="Minimum 8 characters"
-                placeholderTextColor={colors.secondary_gray}
-                secureTextEntry={!showPassword}
-                autoCapitalize="none"
-                autoCorrect={false}
-                style={[styles.passwordField, { color: colors.text }]}
-              />
-              <TouchableOpacity
-                onPress={() => setShowPassword((prev) => !prev)}
-                style={styles.eyeButton}
-                accessibilityLabel={showPassword ? "Hide password" : "Show password"}
-              >
-                <Ionicons
-                  name={showPassword ? "eye-off-outline" : "eye-outline"}
-                  size={20}
-                  color={colors.secondary_gray}
-                />
-              </TouchableOpacity>
-            </View>
-
-            <ThemedText style={[styles.label, { color: colors.text }]}>Confirm password</ThemedText>
-            <TextInput
-              value={confirmPassword}
-              onChangeText={setConfirmPassword}
-              placeholder="Re-enter your password"
-              placeholderTextColor={colors.secondary_gray}
-              secureTextEntry={!showPassword}
-              autoCapitalize="none"
-              autoCorrect={false}
-              style={inputStyle}
-            />
-          </>
-        )}
 
         <TouchableOpacity
           style={styles.termsRow}

@@ -100,6 +100,26 @@ export const patchReq = async ({
   }
 };
 
+export const putReq = async ({
+  url,
+  data,
+  headers,
+}: PostReqParams): Promise<any> => {
+  if (LASO_SIMULATION_MODE) {
+    return LocalSimulationService.request("POST", url, data);
+  }
+
+  try {
+    return await dispatchBackendRequest(api, "PUT", url, data || {}, headers);
+  } catch (error: any) {
+    if (error?.response?.status === 401) {
+      tokenVaultStorage.clearTokens();
+      store.dispatch(resetAuthState());
+    }
+    throw formatApiError(error);
+  }
+};
+
 export const deleteReq = async ({
   url,
   headers,

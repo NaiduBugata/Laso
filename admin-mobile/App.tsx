@@ -58,15 +58,31 @@ export default function App() {
       setSocketConnected(false);
       return;
     }
-    const s = io(SOCKET_URL, { auth: { token: accessToken }, transports: ['websocket', 'polling'] });
+    const s = io(SOCKET_URL, {
+      auth: { token: accessToken },
+      transports: ['websocket', 'polling'],
+      reconnection: true,
+      reconnectionAttempts: 50,
+      reconnectionDelay: 2000,
+      reconnectionDelayMax: 10000,
+    });
     s.on('connect', () => setSocketConnected(true));
     s.on('disconnect', () => setSocketConnected(false));
-    const bump = () => setLiveEventsCount((c) => c + 1);
+    let eventDebounceTimer: ReturnType<typeof setTimeout> | null = null;
+    const bump = () => {
+      if (eventDebounceTimer) return;
+      eventDebounceTimer = setTimeout(() => {
+        eventDebounceTimer = null;
+        setLiveEventsCount((c) => c + 1);
+      }, 450);
+    };
     s.on('admin:ride_update', bump);
     s.on('admin:parcel_update', bump);
     s.on('admin:sos_alert', bump);
     s.on('admin:driver_update', bump);
     return () => {
+      if (eventDebounceTimer) clearTimeout(eventDebounceTimer);
+      s.removeAllListeners();
       s.disconnect();
     };
   }, [admin, accessToken]);

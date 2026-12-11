@@ -51,20 +51,10 @@ class MemoryManager {
   }
   
   /**
-   * Initialize the memory manager with periodic cleanup
-   * @param gcIntervalMs Milliseconds between garbage collection attempts (Android only)
+   * Initialize the memory manager (cleanup interval already runs on demand)
    */
-  public initialize(gcIntervalMs: number = 180000): void {
-    // Logger.log('🧠 Initializing Memory Manager');
-    
-    if (Platform.OS === 'android' && !this.gcInterval) {
-      // Set up periodic garbage collection attempts on Android
-      this.gcInterval = setInterval(() => {
-        if (this.isAppInForeground()) {
-          this.attemptGarbageCollection();
-        }
-      }, gcIntervalMs); // Default: every 3 minutes
-    }
+  public initialize(_gcIntervalMs: number = 180000): void {
+    // Cache TTL cleanup is already managed by startCleanupInterval() without forced periodic GC pauses.
   }
   
   /**

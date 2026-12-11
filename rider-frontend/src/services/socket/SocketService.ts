@@ -29,7 +29,8 @@ export class SocketService implements ISocketService {
   private socket: Socket | null = null;
   private status: SocketStatus = SocketStatus.DISCONNECTED;
   private options: SocketConnectionOptions | null = null;
-  private subscriptions: Map<string, { event: string; handler: EventHandler }> = new Map();
+  private subscriptions: Map<string, { event: string; handler: EventHandler; boundListener?: (data: any) => void }> = new Map();
+  private connectPromise: Promise<void> | null = null;
   private subscriptionCounter = 0;
   private eventQueue: QueuedEvent[] = [];
 
@@ -73,76 +74,106 @@ export class SocketService implements ISocketService {
       return;
     }
 
-    try {
-      Logger.log('🔌 Connecting to socket server:', { url: options.url });
-      
-      // Store options FIRST, before any potential failures
-      this.options = { ...options }; // Create a copy to ensure it's preserved
-      this.setStatus(SocketStatus.CONNECTING);
-      
-      const startTime = Date.now();
-      
-      // Clean token (remove existing Bearer prefix if present)
-      const cleanToken = options.token.replace('Bearer ', '');
-      
-      Logger.log('🚗 Transport: [websocket] only');
-      Logger.log('🚗 Reconnection: 100 attempts, 3000ms delay');
-      
-      // Create the legacy socket connection.
-      this.socket = io(options.url, {
-        transports: ['websocket'], // EXACT MATCH: WebSocket only, NOT polling
-        auth: {
-          token: `Bearer ${cleanToken}` // Socket.IO auth object
-        },
-        extraHeaders: {
-          Authorization: `Bearer ${cleanToken}` // HTTP Authorization header - CRITICAL!
-        },
-        reconnection: true,
-        reconnectionAttempts: 100, // EXACT MATCH: 100 attempts like driver app
-        reconnectionDelay: 3000, // EXACT MATCH: 3000ms delay like driver app
-        timeout: options.timeout || 10000,
-        autoConnect: true,
-        forceNew: true
-      });
-
-      // Setup event handlers
-      this.setupSocketHandlers();
-      
-      // Wait for connection
-      await new Promise<void>((resolve, reject) => {
-        const timeout = setTimeout(() => {
-          reject(new SocketError(
-            SocketErrorType.CONNECTION_FAILED,
-            'Connection timeout'
-          ));
-        }, options.timeout || 10000);
-
-        this.socket!.on('connect', () => {
-          clearTimeout(timeout);
-          this.metrics.connectionTime = Date.now() - startTime;
-          this.setStatus(SocketStatus.CONNECTED);
-          Logger.log('✅ Socket connected successfully');
-          resolve();
-        });
-
-        this.socket!.on('connect_error', (error) => {
-          clearTimeout(timeout);
-          Logger.error('❌ Socket connection error:', error);
-          reject(new SocketError(
-            SocketErrorType.CONNECTION_FAILED,
-            error.message,
-            error
-          ));
-        });
-      });
-
-      // Process any queued events
-      await this.processQueuedEvents();
-      
-    } catch (error) {
-      this.setStatus(SocketStatus.ERROR);
-      throw error;
+    const cleanIncomingToken = options.token.replace('Bearer ', '');
+    const currentCleanToken = this.options?.token?.replace('Bearer ', '');
+    if (
+      this.connectPromise &&
+      this.options?.url === options.url &&
+      currentCleanToken === cleanIncomingToken
+    ) {
+      return this.connectPromise;
     }
+    if (
+      this.isConnected() &&
+      this.options?.url === options.url &&
+      currentCleanToken === cleanIncomingToken
+    ) {
+      return;
+    }
+
+    const runConnect = async () => {
+      try {
+        Logger.log('🔌 Connecting to socket server:', { url: options.url });
+
+        if (this.socket) {
+          this.socket.removeAllListeners();
+          this.socket.disconnect();
+          this.socket = null;
+        }
+
+        // Store options FIRST, before any potential failures
+        this.options = { ...options }; // Create a copy to ensure it's preserved
+        this.setStatus(SocketStatus.CONNECTING);
+
+        const startTime = Date.now();
+
+        // Clean token (remove existing Bearer prefix if present)
+        const cleanToken = cleanIncomingToken;
+
+        Logger.log('🚗 Transport: [websocket] only');
+        Logger.log('🚗 Reconnection: 100 attempts, 3000ms delay');
+
+        // Create the legacy socket connection.
+        this.socket = io(options.url, {
+          transports: ['websocket'], // EXACT MATCH: WebSocket only, NOT polling
+          auth: {
+            token: `Bearer ${cleanToken}` // Socket.IO auth object
+          },
+          extraHeaders: {
+            Authorization: `Bearer ${cleanToken}` // HTTP Authorization header - CRITICAL!
+          },
+          reconnection: true,
+          reconnectionAttempts: 100, // EXACT MATCH: 100 attempts like driver app
+          reconnectionDelay: 3000, // EXACT MATCH: 3000ms delay like driver app
+          timeout: options.timeout || 10000,
+          autoConnect: true,
+          forceNew: true
+        });
+
+        // Setup event handlers
+        this.setupSocketHandlers();
+
+        // Wait for connection
+        await new Promise<void>((resolve, reject) => {
+          const timeout = setTimeout(() => {
+            reject(new SocketError(
+              SocketErrorType.CONNECTION_FAILED,
+              'Connection timeout'
+            ));
+          }, options.timeout || 10000);
+
+          this.socket!.once('connect', () => {
+            clearTimeout(timeout);
+            this.metrics.connectionTime = Date.now() - startTime;
+            this.setStatus(SocketStatus.CONNECTED);
+            Logger.log('✅ Socket connected successfully');
+            resolve();
+          });
+
+          this.socket!.once('connect_error', (error) => {
+            clearTimeout(timeout);
+            Logger.error('❌ Socket connection error:', error);
+            reject(new SocketError(
+              SocketErrorType.CONNECTION_FAILED,
+              error.message,
+              error
+            ));
+          });
+        });
+
+        // Process any queued events
+        await this.processQueuedEvents();
+
+      } catch (error) {
+        this.setStatus(SocketStatus.ERROR);
+        throw error;
+      }
+    };
+
+    this.connectPromise = runConnect().finally(() => {
+      this.connectPromise = null;
+    });
+    return this.connectPromise;
   }
 
   /**
@@ -153,6 +184,7 @@ export class SocketService implements ISocketService {
       Logger.log('🔌 Disconnecting from socket server');
       
       if (this.socket) {
+        this.socket.removeAllListeners();
         this.socket.disconnect();
         this.socket = null;
       }
@@ -213,28 +245,28 @@ export class SocketService implements ISocketService {
    */
   public on(event: string, handler: EventHandler): string {
     const subscriptionId = `sub_${++this.subscriptionCounter}`;
-    
-    Logger.log('📥 [SUBSCRIPTION] Subscribing to event:', { 
-      event, 
-      subscriptionId, 
+    const boundListener = (data: any) => {
+      Logger.log('📥 [SUBSCRIPTION] Event received through subscription:', event);
+      this.handleIncomingEvent(event, data, handler);
+    };
+
+    Logger.log('📥 [SUBSCRIPTION] Subscribing to event:', {
+      event,
+      subscriptionId,
       hasSocket: !!this.socket,
-      socketConnected: this.socket?.connected 
+      socketConnected: this.socket?.connected
     });
-    
-    this.subscriptions.set(subscriptionId, { event, handler });
-    
+
+    this.subscriptions.set(subscriptionId, { event, handler, boundListener });
+
     // Register immediately if socket exists
     if (this.socket) {
       Logger.log('📥 [SUBSCRIPTION] Registering listener immediately for:', event);
-      this.socket.on(event, (data) => {
-        Logger.log('📥 [SUBSCRIPTION] Event received through subscription:', event);
-        this.handleIncomingEvent(event, data, handler);
-      });
+      this.socket.on(event, boundListener);
     } else {
       Logger.log('📥 [SUBSCRIPTION] Socket not available, will register in setupSocketHandlers');
     }
-    // Note: If socket doesn't exist yet, listeners will be registered in setupSocketHandlers()
-    
+
     return subscriptionId;
   }
 
@@ -243,11 +275,13 @@ export class SocketService implements ISocketService {
    */
   public off(subscriptionId: string): void {
     Logger.log('📤 Unsubscribing:', { subscriptionId });
-    
+
     const subscription = this.subscriptions.get(subscriptionId);
     if (subscription) {
+      if (this.socket && subscription.boundListener) {
+        this.socket.off(subscription.event, subscription.boundListener);
+      }
       this.subscriptions.delete(subscriptionId);
-      // Note: Socket.IO doesn't need explicit removal if we're not storing references
     }
   }
 
@@ -298,11 +332,13 @@ export class SocketService implements ISocketService {
     // =====================================
     
     // Register all previously stored subscriptions
-    for (const [subscriptionId, { event, handler }] of this.subscriptions.entries()) {
-      Logger.log('🔧 Registering stored subscription:', { subscriptionId, event });
-      this.socket.on(event, (data) => {
-        this.handleIncomingEvent(event, data, handler);
+    for (const [subscriptionId, entry] of this.subscriptions.entries()) {
+      Logger.log('🔧 Registering stored subscription:', { subscriptionId, event: entry.event });
+      const boundListener = entry.boundListener || ((data: any) => {
+        this.handleIncomingEvent(entry.event, data, entry.handler);
       });
+      entry.boundListener = boundListener;
+      this.socket.on(entry.event, boundListener);
     }
 
     // =====================================

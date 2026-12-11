@@ -1,9 +1,9 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Alert, Pressable, ScrollView, Text, View } from "react-native";
 import * as DocumentPicker from "expo-document-picker";
 import * as FileSystem from "expo-file-system";
 import * as ImagePicker from "expo-image-picker";
-import { ActionButton, Badge, Field, Heading, Muted, Panel } from "../components/Ui";
+import { ActionButton, Badge, Field, IconButton, Muted, Panel } from "../components/Ui";
 import { fontFamily, radius, spacing, ThemeTokens } from "../theme/tokens";
 import { useLocalization } from "../localization";
 import {
@@ -79,6 +79,16 @@ export function OnboardingScreen({
   );
   const [email, setEmail] = useState(profile.email || "");
   const [bankLast4, setBankLast4] = useState(profile.bankAccountLast4 || "");
+
+  useEffect(() => {
+    setFullName(profile.fullName || "");
+    setCity(profile.city || (profile.countryCode === "IN" ? "Bengaluru" : "Thimphu"));
+    setServiceRegionSlug(
+      profile.serviceRegionSlug || (profile.countryCode === "IN" ? "bengaluru" : "thimphu"),
+    );
+    setEmail(profile.email || "");
+    setBankLast4(profile.bankAccountLast4 || "");
+  }, [profile.fullName, profile.city, profile.serviceRegionSlug, profile.email, profile.bankAccountLast4, profile.countryCode]);
 
   const [categorySlug, setCategorySlug] = useState<string>(vehicles[0]?.categorySlug || "laso-mini");
   const [plateNumber, setPlateNumber] = useState("");
@@ -182,17 +192,16 @@ export function OnboardingScreen({
       contentContainerStyle={{ padding: spacing.lg, gap: spacing.md, paddingBottom: 110 }}
       keyboardShouldPersistTaps="handled"
     >
-      <Heading
-        title={t("onboarding.title")}
-        subtitle={t("onboarding.subtitle")}
-        theme={theme}
-        action={
-          <View style={{ flexDirection: "row", gap: 8 }}>
-            <ActionButton label="Refresh" icon="refresh" variant="outline" compact theme={theme} onPress={() => void onRefresh()} loading={loading} />
-            <ActionButton label={t("common.back")} icon="arrow-left" variant="outline" compact theme={theme} onPress={onBack} />
-          </View>
-        }
-      />
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 4 }}>
+        <IconButton icon="arrow-left" label={t("common.back")} theme={theme} onPress={onBack} />
+        <View style={{ flex: 1 }}>
+          <Text style={{ color: theme.text, fontFamily: fontFamily.bold, fontSize: 24, lineHeight: 28 }}>
+            {t("onboarding.title")}
+          </Text>
+          <Muted theme={theme}>{t("onboarding.subtitle")}</Muted>
+        </View>
+        <IconButton icon="refresh" label="Refresh" theme={theme} onPress={() => void onRefresh()} />
+      </View>
 
       <Panel theme={theme}>
         <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 8 }}>

@@ -65,6 +65,7 @@ export const TripDetailsHeader: React.FC<TripDetailsHeaderProps> = ({
                 styles.editAction,
                 {
                   backgroundColor: colors.tokens.background.subtle,
+                  borderColor: colors.tokens.border.subtle,
                   borderRadius: colors.tokens.radius.control,
                 },
               ]}
@@ -72,6 +73,7 @@ export const TripDetailsHeader: React.FC<TripDetailsHeaderProps> = ({
               accessibilityRole="button"
               accessibilityLabel={`Edit pickup location: ${requestRideData?.source?.address || "Address unavailable"}`}
             >
+              <Ionicons name="radio-button-on" size={16} color={colors.tokens.map.pickup} />
               <ThemedText
                 style={[styles.editActionText, { color: colors.tokens.text.primary }]}
                 numberOfLines={1}
@@ -86,6 +88,7 @@ export const TripDetailsHeader: React.FC<TripDetailsHeaderProps> = ({
                 styles.editAction,
                 {
                   backgroundColor: colors.tokens.background.subtle,
+                  borderColor: colors.tokens.border.subtle,
                   borderRadius: colors.tokens.radius.control,
                 },
               ]}
@@ -93,6 +96,7 @@ export const TripDetailsHeader: React.FC<TripDetailsHeaderProps> = ({
               accessibilityRole="button"
               accessibilityLabel={`Edit destination location: ${requestRideData?.destination?.address || "Address unavailable"}`}
             >
+              <Ionicons name="location" size={16} color={colors.tokens.map.destination} />
               <ThemedText
                 style={[styles.editActionText, { color: colors.tokens.text.primary }]}
                 numberOfLines={1}
@@ -155,18 +159,19 @@ const styles = StyleSheet.create({
     marginLeft: ResponsiveSpacing.tiny / 2,
   },
   editActions: {
-    flexDirection: 'row',
+    flexDirection: 'column',
     gap: ResponsiveSpacing.tiny,
     marginTop: ResponsiveSpacing.tiny,
   },
   editAction: {
-    flex: 1,
-    minHeight: normalizeHeight(36),
+    width: '100%',
+    minHeight: normalizeHeight(38),
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'flex-start',
+    borderWidth: 1,
     borderRadius: normalizeWidth(10),
-    paddingHorizontal: ResponsiveSpacing.tiny,
+    paddingHorizontal: ResponsiveSpacing.small,
     gap: ResponsiveSpacing.tiny,
   },
   editActionText: {

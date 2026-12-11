@@ -172,6 +172,11 @@ export class RobustLocationManager {
         return;
       }
 
+      if (this.watchPositionSubscription) {
+        this.watchPositionSubscription.remove();
+        this.watchPositionSubscription = null;
+      }
+
       this.watchPositionSubscription = await Location.watchPositionAsync(
         {
           accuracy: this.config.accuracy,
@@ -197,7 +202,15 @@ export class RobustLocationManager {
 
   private handleLocationUpdate = async (location: Location.LocationObject) => {
     try {
-      const addressData = await this.getProperAddress(location.coords.latitude, location.coords.longitude);
+      const prev = this.lastLocationUpdate;
+      const movedLittle =
+        prev &&
+        Math.abs(prev.latitude - location.coords.latitude) < 0.00025 &&
+        Math.abs(prev.longitude - location.coords.longitude) < 0.00025 &&
+        Boolean(prev.address);
+      const addressData = movedLittle
+        ? { address: prev.address, city: prev.city }
+        : await this.getProperAddress(location.coords.latitude, location.coords.longitude);
       
       const locationUpdate: LocationUpdate = {
         latitude: location.coords.latitude,
@@ -223,8 +236,8 @@ export class RobustLocationManager {
 
     this.updateInterval = setInterval(async () => {
       try {
-        // Only update when app is active to avoid background processing issues
-        if (this.currentAppState === 'active' && this.isActive) {
+        // Avoid duplicate GPS polling when watchPositionAsync is already active
+        if (this.currentAppState === 'active' && this.isActive && !this.watchPositionSubscription) {
           await this.getCurrentLocation('periodic');
         }
       } catch (error) {

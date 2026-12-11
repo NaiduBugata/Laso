@@ -130,8 +130,13 @@ export const useEnhancedRoutes = ({
 
   useEffect(() => {
     const controller = new AbortController();
-    void calculateRoute(controller.signal);
-    return () => controller.abort();
+    const timer = setTimeout(() => {
+      void calculateRoute(controller.signal);
+    }, 400);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
   }, [calculateRoute, refreshKey]);
 
   const refreshRoute = useCallback(() => setRefreshKey((key) => key + 1), []);

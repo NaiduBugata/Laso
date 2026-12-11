@@ -3,7 +3,6 @@ import HeaderWithBack from "@/components/Header";
 import SafeAreaWrapper from "@/components/SafeAreaWrapper";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
-import { Colors } from "@/constants";
 import { setAuthenticatedSession, setUserData, startDemoSession } from "@/redux/slice/authSlice";
 import { postReq } from "@/config/apiService";
 import { tokenVaultStorage } from "@/config/storage/tokenVault";
@@ -16,8 +15,8 @@ import {
 import { ScreenRouteNames } from "@/routes";
 import { ResponsiveFontSizes, ResponsiveSpacing, normalizeWidth, normalizeHeight } from "@/utils/scalingUtils";
 import { useNavigation, useRoute } from "@react-navigation/native";
-import React, { useRef, useState } from "react";
-import { Keyboard, Platform, StyleSheet, TextInput, TouchableOpacity } from "react-native";
+import React, { useEffect, useRef, useState } from "react";
+import { Keyboard, NativeSyntheticEvent, Platform, StyleSheet, TextInput, TextInputKeyPressEventData, TouchableOpacity, View } from "react-native";
 import { useAppTheme } from "@/hooks/useAppTheme";
 import { useDispatch } from "react-redux";
 import { useToast } from "@/utilities";
@@ -29,7 +28,10 @@ interface VerificationRouteParams {
   countryCode?: string;
   countryIso2?: string;
   registration?: LocalRegistrationDetails;
+  resendAfterSeconds?: number;
 }
+
+const OTP_LENGTH = 6;
 
 const OtpVerificationScreen = () => {
   const route = useRoute<any>();
@@ -37,17 +39,45 @@ const OtpVerificationScreen = () => {
   const dispatch = useDispatch();
   const { showToast } = useToast();
   const { mode: colorScheme, colors } = useAppTheme();
-  const surface = colorScheme === "dark" ? colors.gray : colors.white;
-  const { phoneNumber, countryCode, countryIso2, registration } =
-    route.params as VerificationRouteParams;
-  const [verificationCode, setVerificationCode] = useState("");
+  const surface = colorScheme === "dark" ? colors.surfaceSecondary : colors.white;
+  const params = (route.params || {}) as VerificationRouteParams;
+  const { phoneNumber, countryCode, countryIso2, registration } = params;
+  const [otpDigits, setOtpDigits] = useState<string[]>(Array(OTP_LENGTH).fill(""));
+  const [focusedIndex, setFocusedIndex] = useState<number>(0);
+  const [otpError, setOtpError] = useState<string>("");
   const [isVerifying, setIsVerifying] = useState(false);
   const [isResending, setIsResending] = useState(false);
+  const [resendCountdown, setResendCountdown] = useState<number>(
+    Number.isFinite(params.resendAfterSeconds) ? Number(params.resendAfterSeconds) : 30,
+  );
+  const inputRefs = useRef<Array<TextInput | null>>([]);
   const verificationStarted = useRef(false);
 
+  const verificationCode = otpDigits.join("");
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      inputRefs.current[0]?.focus();
+    }, 150);
+    return () => clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    if (resendCountdown <= 0) return;
+    const id = setInterval(() => {
+      setResendCountdown((prev) => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
+    return () => clearInterval(id);
+  }, [resendCountdown]);
+
   const verify = async (code: string) => {
-    const trimmedCode = code.trim();
-    if (!trimmedCode || verificationStarted.current) return;
+    const trimmedCode = code.replace(/\D/g, "").slice(0, OTP_LENGTH);
+    if (trimmedCode.length !== OTP_LENGTH) {
+      setOtpError("Enter the 6-digit verification code.");
+      return;
+    }
+    if (verificationStarted.current) return;
+    setOtpError("");
     verificationStarted.current = true;
     setIsVerifying(true);
     Keyboard.dismiss();
@@ -125,10 +155,9 @@ const OtpVerificationScreen = () => {
       } catch (error: any) {
         verificationStarted.current = false;
         setIsVerifying(false);
-        showToast(
-          "error",
-          error?.message || "Could not verify your mobile number.",
-        );
+        const msg = error?.message || "Invalid or expired verification code.";
+        setOtpError(msg);
+        showToast("error", msg);
       }
       return;
     }
@@ -151,13 +180,84 @@ const OtpVerificationScreen = () => {
     } catch (error) {
       verificationStarted.current = false;
       setIsVerifying(false);
-      showToast("error", error instanceof Error ? error.message : "Could not verify your mobile number.");
+      const msg = error instanceof Error ? error.message : "Could not verify your mobile number.";
+      setOtpError(msg);
+      showToast("error", msg);
+    }
+  };
+
+  const handleDigitChange = (index: number, rawText: string) => {
+    setOtpError("");
+    const digitsOnly = rawText.replace(/\D/g, "");
+    if (!digitsOnly) {
+      const next = [...otpDigits];
+      next[index] = "";
+      setOtpDigits(next);
+      return;
+    }
+
+    // Handle full or partial OTP paste
+    if (digitsOnly.length > 1) {
+      const startIndex = digitsOnly.length >= OTP_LENGTH ? 0 : index;
+      const chars = digitsOnly.slice(0, OTP_LENGTH).split("");
+      const next = [...otpDigits];
+      chars.forEach((ch, offset) => {
+        if (startIndex + offset < OTP_LENGTH) {
+          next[startIndex + offset] = ch;
+        }
+      });
+      setOtpDigits(next);
+      const nextFocus = Math.min(startIndex + chars.length, OTP_LENGTH - 1);
+      setFocusedIndex(nextFocus);
+      inputRefs.current[nextFocus]?.focus();
+      const fullCode = next.join("");
+      if (fullCode.length === OTP_LENGTH) {
+        void verify(fullCode);
+      }
+      return;
+    }
+
+    const next = [...otpDigits];
+    next[index] = digitsOnly;
+    setOtpDigits(next);
+    if (index < OTP_LENGTH - 1) {
+      const nextIndex = index + 1;
+      setFocusedIndex(nextIndex);
+      inputRefs.current[nextIndex]?.focus();
+    } else {
+      const fullCode = next.join("");
+      if (fullCode.length === OTP_LENGTH) {
+        void verify(fullCode);
+      }
+    }
+  };
+
+  const handleKeyPress = (
+    index: number,
+    e: NativeSyntheticEvent<TextInputKeyPressEventData>,
+  ) => {
+    if (e.nativeEvent.key === "Backspace") {
+      if (otpDigits[index]) {
+        const next = [...otpDigits];
+        next[index] = "";
+        setOtpDigits(next);
+        setOtpError("");
+      } else if (index > 0) {
+        const prevIndex = index - 1;
+        const next = [...otpDigits];
+        next[prevIndex] = "";
+        setOtpDigits(next);
+        setOtpError("");
+        setFocusedIndex(prevIndex);
+        inputRefs.current[prevIndex]?.focus();
+      }
     }
   };
 
   const handleResendOtp = async () => {
-    if (LASO_SIMULATION_MODE || isResending || isVerifying) return;
+    if (LASO_SIMULATION_MODE || isResending || isVerifying || resendCountdown > 0) return;
     setIsResending(true);
+    setOtpError("");
     try {
       const resp = await postReq({
         url: "auth/otp/send",
@@ -167,21 +267,24 @@ const OtpVerificationScreen = () => {
           purpose: registration ? "register" : "login",
         },
       });
+      setOtpDigits(Array(OTP_LENGTH).fill(""));
+      setFocusedIndex(0);
+      inputRefs.current[0]?.focus();
+      setResendCountdown(
+        typeof resp?.resendAfterSeconds === "number" ? resp.resendAfterSeconds : 30,
+      );
       if (resp?.devOtp) {
         showToast("info", `Dev OTP: ${resp.devOtp}`);
       } else {
         showToast("success", "Verification code resent.");
       }
     } catch (error: any) {
-      showToast("error", error?.message || "Unable to resend verification code.");
+      const msg = error?.message || "Unable to resend verification code.";
+      setOtpError(msg);
+      showToast("error", msg);
     } finally {
       setIsResending(false);
     }
-  };
-
-  const onCodeChange = (code: string) => {
-    setVerificationCode(code);
-    if (code.trim().length === 6) verify(code);
   };
 
   return (
@@ -193,51 +296,97 @@ const OtpVerificationScreen = () => {
           Enter verification code
         </ThemedText>
         <ThemedText style={[styles.description, { color: colors.secondary_gray }]}>
-          Verify your mobile number to continue.
+          Enter the 6-digit OTP sent to {phoneNumber}
         </ThemedText>
-        <ThemedText style={[styles.phoneNumber, { color: colors.text }]}>
-          {phoneNumber}
-        </ThemedText>
-        <TextInput
-          value={verificationCode}
-          onChangeText={onCodeChange}
-          placeholder="Enter 6-digit OTP"
-          placeholderTextColor={colors.secondary_gray}
-          keyboardType={LASO_SIMULATION_MODE ? "default" : "number-pad"}
-          autoCapitalize="none"
-          autoCorrect={false}
-          maxLength={6}
-          returnKeyType="done"
-          onSubmitEditing={() => verify(verificationCode)}
-          style={[
-            styles.codeInput,
-            { color: colors.text, borderColor: colors.liteGray, backgroundColor: surface },
-          ]}
-          accessibilityLabel="Enter verification code"
-        />
-        <TouchableOpacity
-          onPress={() => navigation.goBack()}
-          style={styles.changeNumber}
-          disabled={isVerifying}
-        >
-          <ThemedText style={{ color: colors.primary }}>Change mobile number</ThemedText>
-        </TouchableOpacity>
-        {!LASO_SIMULATION_MODE && (
-          <TouchableOpacity
-            onPress={handleResendOtp}
-            style={styles.changeNumber}
-            disabled={isResending || isVerifying}
+
+        <View style={styles.otpRow}>
+          {otpDigits.map((digit, idx) => {
+            const isFocused = focusedIndex === idx;
+            const borderColor = otpError
+              ? colors.tokens.semantic.error.foreground
+              : isFocused || digit
+                ? colors.tokens.action.primary
+                : colors.tokens.border.control;
+            return (
+              <TextInput
+                key={idx}
+                ref={(el) => {
+                  inputRefs.current[idx] = el;
+                }}
+                value={digit}
+                onChangeText={(text) => handleDigitChange(idx, text)}
+                onKeyPress={(e) => handleKeyPress(idx, e)}
+                onFocus={() => setFocusedIndex(idx)}
+                keyboardType="number-pad"
+                textContentType="oneTimeCode"
+                autoComplete="sms-otp"
+                maxLength={idx === 0 ? OTP_LENGTH : 6}
+                selectTextOnFocus
+                editable={!isVerifying}
+                accessibilityLabel={`OTP digit ${idx + 1}`}
+                style={[
+                  styles.otpBox,
+                  {
+                    backgroundColor: surface,
+                    color: colors.text,
+                    borderColor,
+                    borderWidth: isFocused ? 2 : 1,
+                  },
+                ]}
+              />
+            );
+          })}
+        </View>
+
+        {otpError ? (
+          <ThemedText
+            accessibilityRole="alert"
+            style={[styles.errorText, { color: colors.tokens.semantic.error.foreground }]}
           >
-            <ThemedText style={{ color: colors.primary }}>
-              {isResending ? "Resending code..." : "Resend verification code"}
+            {otpError}
+          </ThemedText>
+        ) : null}
+
+        <View style={styles.actionsRow}>
+          <TouchableOpacity
+            onPress={() => navigation.goBack()}
+            style={styles.actionLink}
+            disabled={isVerifying}
+          >
+            <ThemedText style={{ color: colors.primary, fontWeight: "600" }}>
+              Change mobile number
             </ThemedText>
           </TouchableOpacity>
-        )}
-        <ThemedView style={styles.buttonContainer}>
+          {!LASO_SIMULATION_MODE && (
+            <TouchableOpacity
+              onPress={handleResendOtp}
+              style={styles.actionLink}
+              disabled={isResending || isVerifying || resendCountdown > 0}
+            >
+              <ThemedText
+                style={{
+                  color:
+                    resendCountdown > 0 || isResending
+                      ? colors.secondary_gray
+                      : colors.primary,
+                  fontWeight: "600",
+                }}
+              >
+                {isResending
+                  ? "Resending..."
+                  : resendCountdown > 0
+                    ? `Resend OTP in ${resendCountdown}s`
+                    : "Resend OTP"}
+              </ThemedText>
+            </TouchableOpacity>
+          )}
+        </View>
+
+        <ThemedView style={[styles.buttonContainer, { backgroundColor: colors.background }]}>
           <Button
-            onPress={() => verify(verificationCode)}
+            onPress={() => void verify(verificationCode)}
             loading={isVerifying}
-            disabled={isVerifying || !verificationCode.trim()}
+            disabled={isVerifying || verificationCode.length !== OTP_LENGTH}
           >
             {isVerifying ? "Verifying..." : "Verify and Continue"}
           </Button>
@@ -266,21 +415,38 @@ const styles = StyleSheet.create({
   description: {
     fontSize: ResponsiveFontSizes.medium,
     marginBottom: ResponsiveSpacing.large,
+    lineHeight: 22,
   },
-  phoneNumber: {
-    fontSize: ResponsiveFontSizes.medium,
+  otpRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    gap: 8,
     marginBottom: ResponsiveSpacing.medium,
   },
-  codeInput: {
-    minHeight: normalizeHeight(54),
-    borderWidth: 1,
+  otpBox: {
+    flex: 1,
+    height: normalizeHeight(54),
     borderRadius: normalizeWidth(10),
-    paddingHorizontal: ResponsiveSpacing.medium,
-    fontSize: ResponsiveFontSizes.medium,
+    textAlign: "center",
+    fontSize: 22,
+    fontWeight: "700",
   },
-  changeNumber: {
-    alignSelf: "flex-start",
-    paddingVertical: ResponsiveSpacing.medium,
+  errorText: {
+    fontSize: ResponsiveFontSizes.small,
+    marginBottom: ResponsiveSpacing.small,
+    fontWeight: "500",
+  },
+  actionsRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginTop: ResponsiveSpacing.small,
+    flexWrap: "wrap",
+    gap: 8,
+  },
+  actionLink: {
+    paddingVertical: ResponsiveSpacing.small,
   },
   buttonContainer: {
     marginTop: "auto",

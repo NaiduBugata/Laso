@@ -50,46 +50,28 @@ export function useSocketIntegration(authToken?: string): UseSocketIntegrationRe
                              status === SocketStatus.DISCONNECTED ||
                              socketIntegration.isFCMFallbackActive();
 
-  // Initialize socket integration when token is available
+  // Initialize and connect socket integration once when token becomes available
   useEffect(() => {
-    if (authToken) {
-      Logger.log('🌐 [GLOBAL] Initializing socket integration with token:', authToken.substring(0, 15) + '...');
-      
-      socketIntegration.initialize(authToken).then(() => {
-        Logger.log('✅ [GLOBAL] Socket integration initialized, attempting connection...');
-        
-        // Force connection attempt after successful initialization
-        return socketIntegration.connect();
-      }).then(() => {
+    if (!authToken) return;
+    let active = true;
+    Logger.log('🌐 [GLOBAL] Initializing socket integration with token:', authToken.substring(0, 15) + '...');
+
+    socketIntegration.initialize(authToken).then(() => {
+      if (!active || socketIntegration.isConnected()) return;
+      Logger.log('✅ [GLOBAL] Socket integration initialized, attempting connection...');
+      return socketIntegration.connect();
+    }).then(() => {
+      if (active) {
         Logger.log('🎉 [GLOBAL] Socket connection established globally!');
-      }).catch(error => {
-        Logger.log('📱 [GLOBAL] Socket failed, FCM fallback active:', error.message);
-      });
-    }
-  }, [authToken, socketIntegration]);
-
-  // Auto-connect when initialized and token is available
-  useEffect(() => {
-    if (authToken) {
-      Logger.log('🔗 Auto-connect check:', { authToken: authToken.substring(0, 15) + '...', status });
-      
-      // Connect if disconnected or if this is initial state
-      if (status === SocketStatus.DISCONNECTED) {
-        Logger.log('🔗 Starting auto-connect...');
-        
-        // Add a small delay to allow for initialization
-        const timer = setTimeout(() => {
-          socketIntegration.connect().catch(error => {
-            Logger.error('❌ Auto-connect failed:', error);
-          });
-        }, 1000);
-
-        return () => clearTimeout(timer);
-      } else {
-        Logger.log('🔗 Auto-connect skipped:', { status });
       }
-    }
-  }, [authToken, status, socketIntegration]);
+    }).catch(error => {
+      Logger.log('📱 [GLOBAL] Socket failed, FCM fallback active:', error.message);
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [authToken, socketIntegration]);
 
   // Connection management functions
   const connect = useCallback(async () => {
